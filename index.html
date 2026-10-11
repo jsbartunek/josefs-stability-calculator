@@ -51,6 +51,7 @@
     /* Semantic colours — overridden per theme */
     --green:  #2e9e64;
     --orange: #d4791e;
+    --yellow: #a8890a;
     --red:    #c94040;
   }
 
@@ -67,6 +68,7 @@
     --btn-fg:  #0d0f12;
     --green:   #4caf7d;
     --orange:  #e8943a;
+    --yellow:  #dcc33c;
     --red:     #e05a5a;
     --input-bg:#0d0f12;
   }
@@ -84,6 +86,7 @@
     --btn-fg:  #ffffff;
     --green:   #2e9e64;
     --orange:  #c96a10;
+    --yellow:  #9a7d00;
     --red:     #c03030;
     --input-bg:#f9fafb;
   }
@@ -342,8 +345,9 @@
     background: transparent;
     display: flex;
   }
-  .sg-seg-red    { background: #e05a5a; width: 43.333%; border-radius: 3px 0 0 3px; flex-shrink: 0; }
-  .sg-seg-orange { background: #e8943a; width: 6.667%;  flex-shrink: 0; }
+  .sg-seg-red    { background: #e05a5a; width: 33.333%; border-radius: 3px 0 0 3px; flex-shrink: 0; }
+  .sg-seg-orange { background: #e8943a; width: 10%;     flex-shrink: 0; }
+  .sg-seg-yellow { background: #dcc33c; width: 6.667%;  flex-shrink: 0; }
   .sg-seg-green  { background: #4caf7d; width: 16.667%; flex-shrink: 0; }
   .sg-seg-blue   { background: #4fc3f7; flex: 1;        border-radius: 0 3px 3px 0; }
   .sg-labels {
@@ -433,6 +437,7 @@
   .sum-val  { color: var(--text); font-weight: 600; text-align: right; white-space: nowrap; }
   .sum-val.green  { color: var(--green); }
   .sum-val.orange { color: var(--orange); }
+  .sum-val.yellow { color: var(--yellow); }
   .sum-val.red    { color: var(--red); }
   .sum-group-title {
     font-size: 12px;
@@ -466,6 +471,7 @@
   }
   .results-header.green  { background: rgba(76,175,125,0.15); color: var(--green); border-bottom: 1px solid rgba(76,175,125,0.3); }
   .results-header.orange { background: rgba(232,148,58,0.15);  color: var(--orange); border-bottom: 1px solid rgba(232,148,58,0.3); }
+  .results-header.yellow { background: rgba(220,195,60,0.15); color: var(--yellow); border-bottom: 1px solid rgba(220,195,60,0.3); }
   .results-header.red    { background: rgba(224,90,90,0.15);   color: var(--red); border-bottom: 1px solid rgba(224,90,90,0.3); }
   .results-header.blue   { background: rgba(79,195,247,0.15);  color: var(--accent2); border-bottom: 1px solid rgba(79,195,247,0.3); }
 
@@ -496,6 +502,7 @@
   }
   .result-item .r-val.green  { color: var(--green); }
   .result-item .r-val.orange { color: var(--orange); }
+  .result-item .r-val.yellow { color: var(--yellow); }
   .result-item .r-val.red    { color: var(--red); }
 
   /* ── Chart wrappers ── */
@@ -661,7 +668,7 @@ Longer bullets require faster twist rates to stabilize.<br><br>
           Polymer tip length
           <button class="tip-btn">?<div class="tip-box"><b>Polymer Tip Length</b><br>
 Length of the polymer/plastic tip only — measured from bullet tip to where the metal jacket begins.<br><br>
-<b>This value is subtracted from the total bullet length</b> to compute the effective metal length used in the Courtney–Miller (2012) overturning moment correction. Enter total bullet length above as usual.<br><br>
+<b>This value is subtracted from the total bullet length</b> to compute the effective metal length used in the moment-of-inertia (1+l²) term of the Courtney–Miller (2012) correction. Enter total bullet length above as usual.<br><br>
 Leave at <b>0</b> to use the standard Miller formula with full bullet length — a conservative (lower) S<sub>g</sub> estimate.<br><br>
 <span style="color:var(--accent);">For polymer-tipped bullets, entering the tip length is recommended for best accuracy.</span><br><br>
 <span style="color:var(--muted);">See <a href="#fn1" class="fn-link">[1]</a> below for full details.</span></div></button>
@@ -694,7 +701,7 @@ Heavier bullets generally require faster twist to stabilize.</div></button>
           <button class="tip-btn">?<div class="tip-box"><b>Ballistic Coefficient — G1 model</b><br>
 Measures how well the bullet retains velocity against drag, referenced to a standard G1 projectile.<br>
 Used to estimate BC degradation when Sg &lt; 1.5:<br>
-<code>BC_eff = BC × max(0, 1 − (1.5 − Sg) × 0.30)</code></div></button>
+<code>BC_eff = BC × max(0, 1 − (1.5 − Sg) × 0.30)</code><br>i.e. about 3 % BC loss per 0.1 that Sg falls below 1.5 (Litz). Not shown when Sg &lt; 1.0 (the bullet tumbles).</div></button>
         </div>
         <input type="text" inputmode="decimal" id="bc-g1" value="0.447" step="0.001" min="0.05" max="1.5">
         <span class="unit-label">G1</span>
@@ -718,11 +725,11 @@ Not applicable for flat-base or round-nose bullets.</div></button>
 Used only when G7 BC = 0 (auto-estimate).<br>
 <code>BC_G7 = BC_G1 / factor</code><br><br>
 <span style="display:grid;grid-template-columns:1fr auto;gap:2px 12px;font-size:13px;">
-<span>Pointed boat-tail (all types)</span><span style="text-align:right;color:var(--accent);">1.95</span>
+<span>Pointed boat-tail (all types)</span><span style="text-align:right;color:var(--accent);">1.98</span>
 <span>Flat base</span><span style="text-align:right;color:var(--muted);">N/A</span>
 <span>Round nose</span><span style="text-align:right;color:var(--muted);">N/A</span>
 </span><br>
-Factor 1.95 applies to all pointed boat-tail bullets (polymer tip, VLD, hybrid, soft-point BT, HPBT/OTM). Based on radar-measured data from Berger, Nosler, Lapua and Hornady — see <a href="#fn2" class="fn-link">[2]</a> below.</div></button>
+Factor 1.98 applies to all pointed boat-tail bullets (polymer tip, VLD, hybrid, soft-point BT, HPBT/OTM). It is the weighted mean of manufacturer-published G1/G7 pairs from Berger, Nosler, Lapua and Hornady — see <a href="#fn2" class="fn-link">[2]</a> below.</div></button>
         </div>
         <select id="bullet-type" style="width:auto;text-align:left;">
           <option value="1">Pointed boat-tail (all types)</option>
@@ -756,7 +763,7 @@ Used as <i>t = twist / d</i> (calibers/turn) in the Miller formula.</div></butto
           Muzzle velocity
           <button class="tip-btn">?<div class="tip-box"><b>Muzzle Velocity</b><br>
 Bullet speed at the muzzle.<br>
-Velocity correction factor: <code>fv = (v / 2800)^(1/3)</code><br>
+Velocity correction factor: <code>fv = (max(v, 1120 fps) / 2800)^(1/3)</code><br>Below 1120 fps (subsonic) Miller's floor value is used.<br>
 Higher velocity increases Sg. Reference velocity is 2800 fps.</div></button>
         </div>
         <input type="text" inputmode="decimal" id="mv" value="800" step="5" min="150">
@@ -772,7 +779,7 @@ Higher velocity increases Sg. Reference velocity is 2800 fps.</div></button>
           <button class="tip-btn">?<div class="tip-box"><b>Temperature</b><br>
 Ambient air temperature at the shooting location.<br>
 Part of atmospheric correction:<br>
-<code>f_atm = √( (760/P) × (T_K / 288.15) )</code><br>
+<code>f_atm = (760/P) × (T_K / 288.15)</code><br>
 Higher temperature → lower air density → higher Sg.</div></button>
         </div>
         <input type="text" inputmode="text" id="temp" value="15" step="1">
@@ -788,7 +795,7 @@ Higher temperature → lower air density → higher Sg.</div></button>
           <button class="tip-btn">?<div class="tip-box"><b>Atmospheric Pressure</b><br>
 Station pressure at shooting location (not sea-level corrected).<br>
 Part of atmospheric correction:<br>
-<code>f_atm = √( (760/P_mmHg) × (T_K / 288.15) )</code><br>
+<code>f_atm = (760/P_mmHg) × (T_K / 288.15)</code><br>
 Lower pressure (high altitude) → lower air density → higher Sg.<br><br>
 Humidity is assumed to be 0% (dry air, ICAO standard) — see <a href="#fn7" class="fn-link">[7]</a> below.</div></button>
         </div>
@@ -802,7 +809,7 @@ Humidity is assumed to be 0% (dry air, ICAO standard) — see <a href="#fn7" cla
 
     </div>
   </div>
-  <div id="flatbase-note" style="display:none;margin-top:14px;font-size:13px;color:var(--orange);line-height:1.5;">Note: The Miller formula underestimates Sg for flat-base bullets, causing it to suggest a faster twist rate than necessary. A corrected estimate (Sg × 1.15) is shown in the results — see <a href="#fn3" class="fn-link">[3]</a> below for methodology and limitations. For round-nose bullets, this correction does not apply; consult manufacturer data.</div>
+  <div id="flatbase-note" style="display:none;margin-top:14px;font-size:13px;color:var(--orange);line-height:1.5;">Note: The Miller formula underestimates Sg for flat-base bullets, causing it to suggest a faster twist rate than necessary. A corrected estimate (Sg × 1.32, equivalent to a 1.15× slower twist) is shown in the results — see <a href="#fn3" class="fn-link">[3]</a> below for methodology and limitations. For round-nose bullets, this correction does not apply; consult manufacturer data.</div>
   <div style="margin-top:16px;">
     <button class="calc-btn" onclick="calculate()">CALCULATE STABILITY</button>
   </div>
@@ -816,13 +823,14 @@ Humidity is assumed to be 0% (dry air, ICAO standard) — see <a href="#fn7" cla
       <div class="sg-value-label" id="sg-val-lbl">Sg = —</div>
       <div class="sg-arrow" id="sg-arrow"></div>
     </div>
-    <div class="sg-scale-bar" id="sg-bar"><div class="sg-seg-red"></div><div class="sg-seg-orange"></div><div class="sg-seg-green"></div><div class="sg-seg-blue"></div></div>
+    <div class="sg-scale-bar" id="sg-bar"><div class="sg-seg-red"></div><div class="sg-seg-orange"></div><div class="sg-seg-yellow"></div><div class="sg-seg-green"></div><div class="sg-seg-blue"></div></div>
     <div class="sg-labels"><span style="left:0.000%">0.0</span><span style="left:16.667%">0.5</span><span style="left:33.333%">1.0</span><span style="left:43.333%">1.3</span><span style="left:50.000%">1.5</span><span style="left:66.667%">2.0</span><span style="left:83.333%">2.5</span><span style="left:100.000%">3.0+</span></div>
     <div style="font-family:var(--mono);font-size:12px;color:var(--muted);display:flex;flex-direction:column;gap:4px;margin-top:4px;">
-      <span><span style="color:var(--red)">■</span> <b style="color:var(--red)">Sg &lt; 1.3 — Unstable.</b> Significant BC loss and accuracy degradation.</span>
-      <span><span style="color:var(--orange)">■</span> <b style="color:var(--orange)">1.3 ≤ Sg &lt; 1.5 — Marginal.</b> Stable bullet flight with reduced BC — use effective BC in trajectory calculations. <a href="#fn4" class="fn-link">[4]</a></span>
+      <span><span style="color:var(--red)">■</span> <b style="color:var(--red)">Sg &lt; 1.0 — Unstable.</b> The bullet tumbles; BC, transonic distance and spin drift are not meaningful.</span>
+      <span><span style="color:var(--orange)">■</span> <b style="color:var(--orange)">1.0 ≤ Sg &lt; 1.3 — Marginal.</b> Point-forward flight, but significant BC loss; precision may suffer. <a href="#fn4" class="fn-link">[4]</a></span>
+      <span><span style="color:var(--yellow)">■</span> <b style="color:var(--yellow)">1.3 ≤ Sg &lt; 1.5 — Acceptable.</b> Stable flight with some BC loss — use the effective BC in trajectory calculations. <a href="#fn4" class="fn-link">[4]</a></span>
       <span><span style="color:var(--green)">■</span> <b style="color:var(--green)">1.5 ≤ Sg &lt; 2.0 — Stable.</b> Full rated BC achieved. Optimal range.</span>
-      <span><span style="color:var(--accent2)">■</span> <b style="color:var(--accent2)">Sg ≥ 2.0 — High stability.</b> May indicate overstabilization — <a href="#fn5" class="fn-link">[5]</a></span>
+      <span><span style="color:var(--accent2)">■</span> <b style="color:var(--accent2)">Sg ≥ 2.0 — Very stable.</b> Faster twist than needed — <a href="#fn5" class="fn-link">[5]</a></span>
     </div>
   </div>
 </section>
@@ -860,7 +868,7 @@ Humidity is assumed to be 0% (dry air, ICAO standard) — see <a href="#fn7" cla
     </div>
     <canvas id="atm-chart" height="280"></canvas>
     <div style="margin-top:10px;font-family:var(--mono);font-size:14px;color:var(--muted);display:flex;gap:24px;flex-wrap:wrap;">
-      <span style="display:flex;gap:20px;flex-wrap:wrap;font-family:var(--mono);font-size:14px;"><span style="color:#e05a5a;">● Sg &lt; 1.3 — Unstable</span><span style="color:#e8943a;">● 1.3 ≤ Sg &lt; 1.5 — Marginal</span><span style="color:#4caf7d;">● 1.5 ≤ Sg &lt; 2.0 — Stable</span><span style="color:#4fc3f7;">● Sg ≥ 2.0 — High stability</span><span style="color:#954ce9;">● Current conditions</span></span>
+      <span style="display:flex;gap:20px;flex-wrap:wrap;font-family:var(--mono);font-size:14px;"><span style="color:#e05a5a;">● Sg &lt; 1.0 — Unstable</span><span style="color:#e8943a;">● 1.0 ≤ Sg &lt; 1.3 — Marginal</span><span style="color:#dcc33c;">● 1.3 ≤ Sg &lt; 1.5 — Acceptable</span><span style="color:#4caf7d;">● 1.5 ≤ Sg &lt; 2.0 — Stable</span><span style="color:#4fc3f7;">● Sg ≥ 2.0 — Very stable</span><span style="color:#954ce9;">● Current conditions</span></span>
     </div>
   </div>
 </section>
@@ -899,16 +907,16 @@ Humidity is assumed to be 0% (dry air, ICAO standard) — see <a href="#fn7" cla
       <div class="f-row"><span class="f-name">Length (calibers):</span><span class="f-eq">lc = L / D</span></div>
       <div class="f-row"><span class="f-name">Sg (standard):</span><span class="f-eq">Sg₀ = 30·m / (t²·D³·lc·(1+lc²))</span></div>
       <div class="f-row"><span class="f-name">Sg (Courtney <a href="#fn1" class="fn-link">[1]</a>):</span><span class="f-eq">Sg₀ = 30·m / (t²·D³·lc_total·(1+lc_metal²)) &nbsp;[lc_metal = (L−tip)/D]</span></div>
-      <div class="f-row"><span class="f-name">Velocity factor:</span><span class="f-eq">fv = (v / 2800)^(1/3)  &nbsp;[v in fps]</span></div>
-      <div class="f-row"><span class="f-name">Atm. correction *:</span><span class="f-eq">f_atm = √( (760/P_mmHg) · (T_K/288.15) )</span></div>
+      <div class="f-row"><span class="f-name">Velocity factor:</span><span class="f-eq">fv = (max(v, 1120) / 2800)^(1/3)  &nbsp;[v in fps]</span></div>
+      <div class="f-row"><span class="f-name">Atm. correction *:</span><span class="f-eq">f_atm = (760/P_mmHg) · (T_K/288.15)</span></div>
       <div class="f-row"><span class="f-name">Sg (corrected):</span><span class="f-eq">Sg = Sg₀ · fv · f_atm</span></div>
       <div class="f-row"><span class="f-name">Stable twist:</span><span class="f-eq">T_opt = D · √( 30·m·fv·f_atm / (1.5·D³·lc·(1+lc²)) )  &nbsp;[Sg = 1.5, displayed floor to 0.01"]</span></div>
       <div class="f-row"><span class="f-name">Minimum twist:</span><span class="f-eq">T_min = D · √( 30·m·fv·f_atm / (1.3·D³·lc·(1+lc²)) )  &nbsp;[Sg = 1.3, displayed floor to 0.01"]</span></div>
       <div class="f-row"><span class="f-name">BC degradation:</span><span class="f-eq">BC_eff = BC · max(0, 1 − (1.5−Sg)·0.30)  if Sg &lt; 1.5</span></div>
-      <div class="f-row"><span class="f-name">G1→G7 estimate <a href="#fn2" class="fn-link">[2]</a>:</span><span class="f-eq">BC_G7 = BC_G1 / 1.95  (all pointed BT types — see [2] below)</span></div>
+      <div class="f-row"><span class="f-name">G1→G7 estimate <a href="#fn2" class="fn-link">[2]</a>:</span><span class="f-eq">BC_G7 = BC_G1 / 1.98  (all pointed BT types — see [2] below)</span></div>
       <div class="f-row"><span class="f-name">Spin drift:</span><span class="f-eq">drift_inch = 1.25·(Sg+1.2)·TOF^1.83</span></div>
       <div class="f-row"><span class="f-name">Time of flight:</span><span class="f-eq">point-mass integration, same drag model as transonic distance; current temperature and pressure</span></div>
-      <div class="f-row"><span class="f-name">Sg (flat-base <a href="#fn3" class="fn-link">[3]</a>):</span><span class="f-eq">Sg_corrected ≈ Sg × 1.15</span></div>
+      <div class="f-row"><span class="f-name">Sg (flat-base <a href="#fn3" class="fn-link">[3]</a>):</span><span class="f-eq">Sg_corrected = Sg × 1.15² ≈ Sg × 1.32  &nbsp;[twist × 1.15]</span></div>
       <div class="f-row"><span class="f-name">Polymer tip <a href="#fn1" class="fn-link">[1]</a>:</span><span class="f-eq">Sg may be underestimated — use polymer tip field to correct</span></div>
       <div class="f-row"><span class="f-name">Transonic dist. <a href="#fn6" class="fn-link">[6]</a>:</span><span class="f-eq">a = (π/8)·ρv²C<sub>d</sub>(M) / BC<sub>SI</sub>  &nbsp;[Siacci/Ingalls]</span></div>
     </div>
@@ -917,34 +925,34 @@ Humidity is assumed to be 0% (dry air, ICAO standard) — see <a href="#fn7" cla
       Miller, D.G. (2005). <em>A New Rule for Estimating Rifling Twist.</em> Precision Shooting.<br>
       Miller, D.G. (2009). <em>How Good Are Simple Rules for Estimating Rifle Twist.</em> Precision Shooting.<br>
       Courtney, M. &amp; Miller, D.G. (2012). <em>A Stability Formula for Plastic-Tipped Bullets.</em> Precision Shooting.<br>
-      Litz, B. (2015). <em>How Ballistic Coefficient Varies with Twist Rate.</em> Applied Ballistics.<br>
-      Validated against JBM Stability Calculator (online calculators retired in 2026) and <a href="https://bergerbullets.com/twist-rate-calculator/" target="_blank">Berger Twist Rate Calculator</a>.
+      Litz, B. <em>Modern Advancements in Long Range Shooting, Vol. I.</em> Applied Ballistics (live-fire tests of BC vs. stability).<br>
+      Checked against JBM Stability Calculator (online calculators retired in 2026): Sg 1.378 at standard conditions for a .308 165 gr bullet, 33 mm, 2625 fps, 1:12″ (this page: 1.378). The atmospheric correction was checked against the <a href="https://bergerbullets.com/twist-rate-calculator/" target="_blank">Berger Twist Rate Calculator</a> and QuickTARGET for the same bullet (33.1 mm, 800 m/s): Sg 1.38 at 15 °C / sea level, 1.21 at −20 °C and 1.75 at 2000 m — the same ratios as this page's linear correction.
       <br><br>
-      <span style="font-size:12px;">* Miller's original formula uses the linear atmospheric correction (P_std/P · T/T_std). This calculator implements the square root form √(P_std/P · T/T_std), consistent with JBM and Berger, which yields better empirical agreement in practice.</span>
+      <span style="font-size:12px;">* The atmospheric correction is linear in the air-density ratio, as in Miller's original rule (P_std/P · T/T_std). Versions up to v2.0.2 used the square root of this factor — see [7].</span>
       <br><br>
-      <span id="fn1" style="font-size:12px;">[1] <strong>Polymer-tip bullets and Miller conservatism:</strong> Miller's stability formula uses total bullet length to estimate the aerodynamic overturning moment (C<sub>Mα</sub>). For bullets with a low-density polymer tip (e.g. Hornady InterBond, ELD-X, Nosler AccuBond), the tip contributes to geometric length but adds negligible mass, leaving the centre of mass further rearward than geometry alone suggests. This causes Miller to overestimate C<sub>Mα</sub> and therefore overestimate the twist rate required for stability — meaning calculated S<sub>g</sub> may be conservatively low for these designs. The effect is typically 15–30% on S<sub>g</sub>.<br><br>
-      Courtney &amp; Miller (2012, <em>Precision Shooting</em>) published a correction: substitute only the metal portion length (total length minus tip) in the (1+l²) overturning moment term, while retaining total length elsewhere. This calculator implements that correction automatically — enter total bullet length and the polymer tip length separately, and the app subtracts the tip to compute the effective metal length. Leaving the tip field at 0 uses the standard Miller formula with full bullet length — a conservative estimate suitable when the tip length is unknown.<br><br>
-      Hornady's 4DOF calculator accounts for tip geometry through measured per-bullet aerodynamic coefficients; Miller-based tools apply the Courtney correction as a practical approximation. If a polymer-tip bullet shows marginal S<sub>g</sub> (1.3–1.5) under standard Miller but performs stably at the range, entering the measured tip length will typically bring the calculated value into agreement with observed behaviour.</span>
+      <span id="fn1" style="font-size:12px;">[1] <strong>Polymer-tip bullets and Miller conservatism:</strong> Miller's stability formula uses total bullet length to estimate the aerodynamic overturning moment (C<sub>Mα</sub>). For bullets with a low-density polymer tip (e.g. Hornady InterBond, ELD-X, Nosler AccuBond), the tip contributes to geometric length but adds negligible mass, leaving the centre of mass further rearward than geometry alone suggests. This causes Miller to overestimate C<sub>Mα</sub> and therefore overestimate the twist rate required for stability — meaning calculated S<sub>g</sub> may be conservatively low for these designs. In the examples published by Courtney &amp; Miller (2012) the effect is about 31–41 % on S<sub>g</sub>.<br><br>
+      Courtney &amp; Miller (2012, <em>Precision Shooting</em>) published a correction: substitute only the metal portion length (total length minus tip) in the (1+l²) moment-of-inertia term, while retaining total length elsewhere. This calculator implements that correction automatically — enter total bullet length and the polymer tip length separately, and the app subtracts the tip to compute the effective metal length. Leaving the tip field at 0 uses the standard Miller formula with full bullet length — a conservative estimate suitable when the tip length is unknown.<br><br>
+      Hornady's 4DOF calculator accounts for tip geometry through measured per-bullet aerodynamic coefficients; Miller-based tools apply the Courtney correction as a practical approximation. If a polymer-tip bullet shows a low S<sub>g</sub> (below 1.5) under standard Miller but performs stably at the range, entering the measured tip length will typically bring the calculated value into agreement with observed behaviour.</span>
       <br><br>
-      <span id="fn2" style="font-size:12px;">[2] <strong>G1→G7 conversion factor (1.95):</strong> The Litz (2009) factors commonly cited in literature (1.43–1.60 by bullet type) were derived from early live-fire chronograph data and do not reflect modern radar-based measurements. Analysis of manufacturer-published Doppler/radar data shows a consistent G1/G7 ratio of approximately 1.95–2.00 across all pointed boattail constructions regardless of bullet type:<br>
+      <span id="fn2" style="font-size:12px;">[2] <strong>G1→G7 conversion factor (1.98):</strong> The Litz (2009) factors commonly cited in literature (1.43–1.60 by bullet type) were derived from early live-fire chronograph data and do not reflect modern radar-based measurements. Manufacturer-published G1/G7 BC pairs show a consistent G1/G7 ratio of approximately 1.95–2.00 across pointed boattail constructions:<br>
       <span style="display:grid;grid-template-columns:1fr auto auto;gap:2px 16px;margin-top:6px;font-family:var(--mono);">
         <span style="color:var(--muted)">Source</span><span style="color:var(--muted)">Type</span><span style="color:var(--muted)">Ratio (mean ± std)</span>
-        <span>Berger (n=8)</span><span>VLD/Hybrid BT</span><span>1.951 ± 0.003</span>
+        <span>Berger (n=8)</span><span>mixed BT types</span><span>1.951 ± 0.003</span>
         <span>Nosler AccuBond LR (n=13)</span><span>VLD BT hunting</span><span>1.986 ± 0.003</span>
         <span>Lapua Scenar (n=5)</span><span>HPBT/OTM</span><span>1.998 ± 0.005</span>
         <span>Hornady ELD-X/M (n=6)</span><span>Polymer tip BT</span><span>1.975 ± 0.014</span>
       </span><br>
-      A factor of 1.95 is used as a conservative lower bound. For best accuracy, enter a measured G7 BC directly — the estimator is a fallback when only G1 is known.</span>
+      The factor 1.98 is the weighted mean of these 32 bullets. Versions up to v2.0.2 used 1.95, described as a conservative lower bound; it is not conservative — a smaller divisor gives a larger G7 BC, i.e. less drag and an optimistic result. Provenance: the Berger and Nosler values were transcribed from the manufacturers' pages; the Lapua and Hornady values were taken from the manufacturers' websites without recorded page addresses. For best accuracy, enter a measured G7 BC directly — the estimator is a fallback when only G1 is known.</span>
       <br><br>
-      <span id="fn3" style="font-size:12px;">[3] <strong>Flat-base Sg correction (Sg × 1.15):</strong> Miller's denominator (1 + lc²) is empirically calibrated for boat-tail bullet geometry. For flat-base bullets, the aerodynamic overturning moment (C<sub>Mα</sub>) is lower, meaning actual gyroscopic stability is higher than Miller predicts. To derive a correction factor, Miller's minimum twist estimates were compared against Berger Bullets' published minimum twist rates for 13 flat-base bullets (.17 to .30 caliber). Miller consistently required 1–3" faster twist than Berger's empirical data, with individual ratios (Berger T / Miller T) ranging from 1.10 to 1.29 (mean 1.21, std 0.057). A factor of 1.15 (mean − 1σ) was chosen as the applied correction, ensuring the corrected Sg remains conservative for approximately 84% of the dataset. This correction is derived from flat-base data only. Round-nose bullets share the absence of a boat tail but have a fundamentally different nose geometry that shifts the center of pressure forward, potentially increasing C<sub>Mα</sub> relative to flat-base designs. In the absence of comparable empirical data for round-nose bullets, the correction factor cannot be reliably extended to that geometry — manufacturer twist rate recommendations should be consulted instead.</span>
+      <span id="fn3" style="font-size:12px;">[3] <strong>Flat-base correction (twist × 1.15, Sg × 1.32):</strong> Miller's denominator (1 + lc²) is empirically calibrated for boat-tail bullet geometry. For flat-base bullets, the aerodynamic overturning moment (C<sub>Mα</sub>) is lower, meaning actual gyroscopic stability is higher than Miller predicts. To derive a correction, Miller's twist for S<sub>g</sub> = 1.5 (2800 fps, standard atmosphere) was compared with Berger Bullets' published minimum twist rates for 13 flat-base bullets (.17 to .30 caliber). Berger allows a slower twist than Miller for every bullet: the twist ratios (Berger T / Miller T) range from 1.10 to 1.29 (mean 1.21, std 0.057, n = 13). A twist factor of 1.15 (mean − 1σ) is applied, so the correction stays conservative for about 84 % of the dataset. Because S<sub>g</sub> scales with 1/T², the corresponding S<sub>g</sub> factor is 1.15² ≈ 1.32. Versions up to v2.0.2 applied 1.15 directly to S<sub>g</sub> (equivalent to only a 1.07× twist factor, smaller than any bullet in the dataset); this was corrected in v2.1. The corrected S<sub>g</sub> is used for the zone, BC degradation, transonic distance and spin drift. Provenance and limits: the Berger twist values survive as a transcription of Berger's published table, and the bullet lengths come from web sources without recorded page addresses; the calibration was recomputed for v2.1 and reproduces the original statistics. This correction is derived from flat-base data only. Round-nose bullets share the absence of a boat tail but have a fundamentally different nose geometry that shifts the center of pressure forward, potentially increasing C<sub>Mα</sub> relative to flat-base designs. In the absence of comparable empirical data for round-nose bullets, the correction factor cannot be reliably extended to that geometry — manufacturer twist rate recommendations should be consulted instead.</span>
       <br><br>
-      <span id="fn4" style="font-size:12px;">[4] <strong>Marginal stability and BC degradation:</strong> A bullet is not unstable in the range 1.3 ≤ Sg &lt; 1.5 — it flies point-forward without tumbling. However, research by Litz (Applied Ballistics) and Sierra (Loading Manuals, 4th and 5th ed.) has shown that ballistic coefficient degrades measurably in this range, as the bullet's coning motion (precession and nutation) increases aerodynamic drag. True gyroscopic instability and tumbling only occurs below Sg = 1.0, while significant BC loss begins to appear below Sg ≈ 1.3. The threshold of 1.5 for "full BC" was established by Litz based on empirical measurements and reflects the point above which BC degradation becomes negligible. The corrected effective BC is shown in the results. For the most accurate trajectory predictions, use this value rather than the manufacturer's nominal BC when entering data into an external ballistics calculator.</span>
+      <span id="fn4" style="font-size:12px;">[4] <strong>Stability zones and BC degradation:</strong> True gyroscopic instability and tumbling occur only below S<sub>g</sub> = 1.0. Between 1.0 and 1.5 the bullet flies point-forward, but its ballistic coefficient degrades measurably, as the bullet's coning motion (precession and nutation) increases aerodynamic drag. Live-fire tests by Litz (Applied Ballistics) show BC essentially constant above S<sub>g</sub> = 1.5 and a loss of about 3 % per 0.1 below it, which is the degradation model used here. The zones are therefore: below 1.0 unstable (tumbles; BC, transonic distance and spin drift are not shown); 1.0–1.3 marginal (significant BC loss, precision may suffer); 1.3–1.5 acceptable (some BC loss); 1.5–2.0 stable (full BC); above 2.0 very stable. The minimum twist is computed for S<sub>g</sub> = 1.3 and the stable twist for S<sub>g</sub> = 1.5. For the most accurate trajectory predictions, use the effective BC shown in the results rather than the manufacturer's nominal BC when entering data into an external ballistics calculator.</span>
       <br><br>
-      <span id="fn5" style="font-size:12px;">[5] <strong>High stability (Sg ≥ 2.0):</strong> Whether high Sg causes practical problems is debated. Lapua and traditional sources recommend keeping Sg below 2.0, citing increased drag from nose-up flight and sensitivity to bullet imperfections. Berger/Litz counter that Doppler radar data shows higher Sg actually reduces drag, especially in the transonic region — the nose-up myth originates from high-angle artillery fire, not small arms ballistics. In practice, Sg 1.4–2.0 is the broadly agreed optimal window. Values above 2.0 are generally still accurate but represent an unnecessarily fast twist for the bullet used.</span>
+      <span id="fn5" style="font-size:12px;">[5] <strong>Very stable (Sg ≥ 2.0):</strong> Whether high Sg causes practical problems is debated. Lapua and traditional sources recommend keeping Sg below 2.0, citing increased drag from nose-up flight and sensitivity to bullet imperfections. Berger/Litz counter that Doppler radar data shows higher Sg actually reduces drag, especially in the transonic region — the nose-up myth originates from high-angle artillery fire, not small arms ballistics. In practice, Sg 1.4–2.0 is the broadly agreed optimal window. Values above 2.0 are generally still accurate but represent an unnecessarily fast twist for the bullet used.</span>
       <br><br>
-      <span id="fn6" style="font-size:12px;">[6] <strong>Transonic distance:</strong> Calculated using a point-mass drag model with Gehtsoft/BRL C<sub>d</sub>(M) tables — G7 (85 points) or G1 (79 points) — and π/8 (Siacci/Ingalls) normalization — validated against JBM Ballistics and Norma factory data, no empirical correction factors. The model integrates velocity loss in 1 ms steps using actual atmospheric conditions. The G7 model is used whenever a G7 BC is available: either entered directly or, for pointed boat-tail bullets, estimated from G1 (BC<sub>G1</sub>/1.95, see <a href="#fn2" class="fn-link">[2]</a>); the result is then marked “G7 est.”. The G1 model is used only for flat-base and round-nose bullets without an entered G7 BC. The effective (stability-corrected) BC is used, so marginal stability (S<sub>g</sub> &lt; 1.5) also shortens the transonic distance. The transonic threshold is set at Mach 1.2 (~408 m/s at ISA) — the onset of the transonic region. Miller's formula assumes the aerodynamic pitching moment scales predictably with velocity, but this assumption breaks down as drag rises rapidly and non-linearly through the transonic region. While Miller produces numerical output down to Mach 1.0 and below, its predictive value degrades progressively from Mach ≈ 1.2. Beyond this range actual stability depends on dynamic stability (S<sub>d</sub>) — factors not modelled here.</span>
+      <span id="fn6" style="font-size:12px;">[6] <strong>Transonic distance:</strong> Calculated using a point-mass drag model with Gehtsoft/BRL C<sub>d</sub>(M) tables — G7 (84 points) or G1 (79 points) — and π/8 (Siacci/Ingalls) normalization, with no empirical correction factors. The model integrates velocity loss in 1 ms steps using actual atmospheric conditions. The G7 model is used whenever a G7 BC is available: either entered directly or, for pointed boat-tail bullets, estimated from G1 (BC<sub>G1</sub>/1.98, see <a href="#fn2" class="fn-link">[2]</a>); the result is then marked “G7 est.”. The G1 model is used only for flat-base and round-nose bullets without an entered G7 BC. The effective (stability-corrected) BC is used, so marginal stability (S<sub>g</sub> &lt; 1.5) also shortens the transonic distance. The transonic distance is the distance to Mach 1.2 (~408 m/s at ISA) — the onset of the transonic region. It is not shown when S<sub>g</sub> &lt; 1.0. Miller's formula assumes the aerodynamic pitching moment scales predictably with velocity, but this assumption breaks down as drag rises rapidly and non-linearly through the transonic region. While Miller produces numerical output down to Mach 1.0 and below, its predictive value degrades progressively from Mach ≈ 1.2. Beyond this range actual stability depends on dynamic stability (S<sub>d</sub>) — factors not modelled here.</span>
       <br><br>
-      <span id="fn7" style="font-size:12px;">[7] <strong>Humidity assumption (0% RH):</strong> The atmospheric correction <code>f_atm = √((760/P) · (T_K/288.15))</code> compares measured conditions against the ICAO International Standard Atmosphere, which is defined for <em>dry air</em> (ρ = 1.225 kg/m³ at 15 °C / 1013.25 hPa). Humidity is therefore implicitly assumed to be 0%. This is a deliberate simplification: dry air is slightly denser than humid air (water vapour M = 18 g/mol vs air M = 29 g/mol), so assuming dry conditions produces a marginally higher drag estimate and therefore a marginally lower S<sub>g</sub> — i.e. the result is conservative. The magnitude is bounded: the full 0% → 100% RH range at 15 °C / 1013 hPa reduces air density by about 0.6%, corresponding to a S<sub>g</sub> shift of roughly 0.005–0.01 — well within the precision of the input parameters. For trajectory-level humidity handling (Tetens saturation vapour pressure), see the companion <a href="https://jsbartunek.github.io/josefs-external-ballistics/" target="_blank" style="color:var(--accent2);">External Ballistics</a> calculator.</span>
+      <span id="fn7" style="font-size:12px;">[7] <strong>Atmospheric correction and humidity:</strong> S<sub>g</sub> is inversely proportional to air density, because the aerodynamic overturning moment scales linearly with density. The correction is therefore linear in the density ratio, <code>f_atm = (P_std/P) · (T/T_std)</code>, relative to the ICAO standard atmosphere (15 °C, 1013.25 hPa, dry air) — the form used in Miller's original rule (2005) and in Courtney &amp; Miller (2012). Versions up to v2.0.2 applied the square root of this factor, in the belief that it agreed better with JBM and Berger; those comparisons had been made only near standard conditions, where both forms give identical results. A test at −20 °C showed that Berger's Twist Rate Calculator and QuickTARGET both use the linear form (a .308 165 gr bullet in a 1:12″ twist drops from S<sub>g</sub> 1.38 to 1.21). The square-root form had overstated S<sub>g</sub> in cold air (by about 7 % at −20 °C and 9 % at −30 °C) and understated it at low pressure (by about 8 % at 850 hPa, roughly 1500 m altitude, and 17 % at 700 hPa); at standard conditions, results are unchanged. Humidity is not included: the standard atmosphere is defined for dry air, and 0 → 100 % RH at 15 °C lowers density by about 0.6 %, raising S<sub>g</sub> by about 0.6 % (≈ 0.01) — below the precision of the inputs. For trajectory-level humidity handling (Tetens saturation vapour pressure), see the companion <a href="https://jsbartunek.github.io/josefs-external-ballistics/" target="_blank" style="color:var(--accent2);">External Ballistics</a> calculator.</span>
     </div>
   </div>
 </section>
@@ -1054,7 +1062,25 @@ function toHpa(val, unit)     { return unit==='inHg' ? val*33.8639 : val; }
 // ─────────────────────────────────────────────
 //  G1→G7 CONVERSION FACTORS
 // ─────────────────────────────────────────────
-const G1G7 = { '1':1.95, '2':null, '3':null };
+const G1G7_FACTOR = 1.98;  // weighted mean of four manufacturer data sets, see [2]
+const G1G7 = { '1':G1G7_FACTOR, '2':null, '3':null };
+
+// Flat-base correction [3]: calibrated as a TWIST ratio (Berger T / Miller T, mean − 1σ = 1.15).
+// Since Sg ∝ 1/t², the equivalent Sg factor is the square of the twist factor.
+const FB_TWIST_FACTOR = 1.15;
+const FB_SG_FACTOR    = FB_TWIST_FACTOR * FB_TWIST_FACTOR;  // 1.3225
+
+// Miller velocity factor floor (Miller 2005): velocities below 1120 fps use 1120 fps.
+const FV_FLOOR_FPS = 1120;
+
+// Stability zones (shared by all displays)
+function sgZone(sg) {
+  if (sg >= 2.0) return { cls:'blue',   hex:'#4fc3f7', name:'Very stable', range:'Sg ≥ 2.0' };
+  if (sg >= 1.5) return { cls:'green',  hex:'#4caf7d', name:'Stable',      range:'1.5 ≤ Sg < 2.0' };
+  if (sg >= 1.3) return { cls:'yellow', hex:'#dcc33c', name:'Acceptable',  range:'1.3 ≤ Sg < 1.5' };
+  if (sg >= 1.0) return { cls:'orange', hex:'#e8943a', name:'Marginal',    range:'1.0 ≤ Sg < 1.3' };
+  return               { cls:'red',    hex:'#e05a5a', name:'Unstable',    range:'Sg < 1.0' };
+}
 
 // ─────────────────────────────────────────────
 //  CORE MILLER CALCULATION
@@ -1078,16 +1104,18 @@ function millerCalc(D_in, L_in, m_gr, twist_in, mv_fps, T_C, P_hPa, bc_g1, bc_g7
   const Sg_uncorr = (30 * m_gr) / (t_cal*t_cal * D*D*D * lc * (1 + lc_metal*lc_metal));
 
   const mv_fps_val = mv_fps;
-  const fv    = Math.pow(mv_fps_val / 2800, 1/3);
+  const fv    = Math.pow(Math.max(mv_fps_val, FV_FLOOR_FPS) / 2800, 1/3);
 
   const T_K   = T_C + 273.15;
   const P_mmHg = P_hPa * 0.750062;
-  const f_atm = Math.sqrt((760.0 / P_mmHg) * (T_K / 288.15));
+  // Linear density ratio vs ICAO dry air (Miller 2005; Courtney & Miller 2012) — see [7]
+  const f_atm = (760.0 / P_mmHg) * (T_K / 288.15);
 
   const Sg = Sg_uncorr * fv * f_atm;
-  // Flat-base bullets: the displayed (corrected) Sg = Sg × 1.15 [3] is also the one that
+  // Flat-base bullets: the displayed (corrected) Sg = Sg × FB_SG_FACTOR [3] is also the one that
   // governs BC degradation and spin drift, so that all outputs agree with the headline value.
-  const Sg_eff = (btype === '2') ? Sg * 1.15 : Sg;
+  const Sg_eff = (btype === '2') ? Sg * FB_SG_FACTOR : Sg;
+  const tumbling = Sg_eff < 1.0;  // below 1.0 the bullet tumbles: derived values are not meaningful
 
   // BC effective
   const bc_eff = Sg_eff >= 1.5 ? bc_g1 : bc_g1 * Math.max(0, 1 - (1.5 - Sg_eff) * 0.30);
@@ -1120,8 +1148,8 @@ function millerCalc(D_in, L_in, m_gr, twist_in, mv_fps, T_C, P_hPa, bc_g1, bc_g7
   const v0_ms = mv_fps_val * 0.3048;
 
   // ── Transonic distance — point-mass retardation model ──
-  // Uses Gehtsoft/BRL Cd(M) tables (G7 85 pts / G1 79 pts) with π/8 (Siacci/Ingalls) normalization.
-  // Validated against JBM Ballistics and Norma factory data. No empirical correction factors.
+  // Uses Gehtsoft/BRL Cd(M) tables (G7 84 pts / G1 79 pts) with π/8 (Siacci/Ingalls) normalization.
+  // No empirical correction factors.
   // G7 model whenever a G7 BC exists (entered, or estimated from G1 for pointed boat-tail);
   // G1 model only for flat base / round nose without entered G7. Effective (Sg-corrected) BC is used.
 
@@ -1142,12 +1170,12 @@ function millerCalc(D_in, L_in, m_gr, twist_in, mv_fps, T_C, P_hPa, bc_g1, bc_g7
     0.5685,0.5630,0.5577,0.5527,0.5481,0.5438,0.5397,0.5325,0.5264,
     0.5211,0.5168,0.5133,0.5105,0.5084,0.5067,0.5054,0.5040,0.5030,
     0.5022,0.5016,0.5010,0.5006,0.4998,0.4995,0.4992,0.4990,0.4988];
-  // G7 drag function — 85-point table (Gehtsoft/BRL, GPL-3.0)
+  // G7 drag function — 84-point table (Gehtsoft/BRL, GPL-3.0)
   const G7_MACH = [
     0.00,0.05,0.10,0.15,0.20,0.25,0.30,0.35,0.40,0.45,
     0.50,0.55,0.60,0.65,0.70,0.725,0.75,0.775,0.80,0.825,
     0.85,0.875,0.90,0.925,0.95,0.975,1.0,1.025,1.05,1.075,
-    1.10,1.125,1.15,1.20,1.25,1.30,1.35,1.40,1.45,1.50,
+    1.10,1.125,1.15,1.20,1.25,1.30,1.35,1.40,1.50,
     1.55,1.60,1.65,1.70,1.75,1.80,1.85,1.90,1.95,2.00,
     2.05,2.10,2.15,2.20,2.25,2.30,2.35,2.40,2.45,2.50,
     2.55,2.60,2.65,2.70,2.75,2.80,2.85,2.90,2.95,3.00,
@@ -1157,7 +1185,7 @@ function millerCalc(D_in, L_in, m_gr, twist_in, mv_fps, T_C, P_hPa, bc_g1, bc_g7
     0.1198,0.1197,0.1196,0.1194,0.1193,0.1194,0.1194,0.1194,0.1193,0.1193,
     0.1194,0.1193,0.1194,0.1197,0.1202,0.1207,0.1215,0.1226,0.1242,0.1266,
     0.1306,0.1368,0.1464,0.1660,0.2054,0.2993,0.3803,0.4015,0.4043,0.4034,
-    0.4014,0.3987,0.3955,0.3884,0.3810,0.3732,0.3657,0.3580,0.3510,0.3440,
+    0.4014,0.3987,0.3955,0.3884,0.3810,0.3732,0.3657,0.3580,0.3440,
     0.3376,0.3315,0.3260,0.3209,0.3160,0.3117,0.3078,0.3042,0.3010,0.2980,
     0.2951,0.2922,0.2892,0.2864,0.2835,0.2807,0.2779,0.2752,0.2725,0.2697,
     0.2670,0.2643,0.2615,0.2588,0.2561,0.2533,0.2506,0.2479,0.2451,0.2424,
@@ -1225,23 +1253,27 @@ function millerCalc(D_in, L_in, m_gr, twist_in, mv_fps, T_C, P_hPa, bc_g1, bc_g7
   }
 
   // Spin drift table: 0..600 m in 50 m steps (Litz: 1.25·(Sg+1.2)·TOF^1.83)
-  // Uses rated G7 BC for TOF if available (more accurate for boattails), otherwise rated G1
+  // TOF uses the same effective (stability-degraded) BC as the transonic distance:
+  // G7 if available (more accurate for boattails), otherwise G1
   const use_g7_tof = bc_g7_eff !== null && bc_g7_eff > 0;
+  const bc_tof = use_g7_tof ? (bc_g7_korr !== null ? bc_g7_korr : bc_g7_eff) : bc_eff;
   const dist_m_arr = [0,50,100,150,200,250,300,350,400,450,500,550,600];
-  const tof_arr = calcTofTable(v0_ms, use_g7_tof ? bc_g7_eff : bc_g1, use_g7_tof, T_C, P_hPa, dist_m_arr);
+  const tof_arr = (bc_tof > 0)
+    ? calcTofTable(v0_ms, bc_tof, use_g7_tof, T_C, P_hPa, dist_m_arr)
+    : dist_m_arr.map(() => NaN);
   const drift = dist_m_arr.map((dm, i) => {
     const tof = tof_arr[i];
-    const drift_inch = 1.25 * (Sg_eff + 1.2) * Math.pow(tof, 1.83);
+    const drift_inch = tumbling ? NaN : 1.25 * (Sg_eff + 1.2) * Math.pow(tof, 1.83);
     return { dm, tof, drift_inch, drift_mm: drift_inch*25.4 };
   });
 
   const use_g7  = bc_g7_eff !== null && bc_g7_eff > 0;
   const bc_tran = use_g7 ? (bc_g7_korr !== null ? bc_g7_korr : bc_g7_eff) : bc_eff;
-  const transonic_m   = calcTransonic(v0_ms, bc_tran, use_g7, T_C, P_hPa);
+  const transonic_m   = (tumbling || !(bc_tran > 0)) ? NaN : calcTransonic(v0_ms, bc_tran, use_g7, T_C, P_hPa);
   const transonic_yd  = transonic_m * 1.09361;
   const transonic_src = use_g7 ? (g7_source === 'estimated' ? 'G7 est.' : 'G7') : 'G1';
 
-  return { D, lc, lc_metal, courtney, t_cal, Sg_uncorr, fv, f_atm, Sg, bc_eff, bc_pct,
+  return { D, lc, lc_metal, courtney, t_cal, Sg_uncorr, fv, f_atm, Sg, Sg_eff, tumbling, bc_eff, bc_pct,
            bc_g7_eff, bc_g7_korr, g7_source, T_opt, T_min, SD, drift,
            bc_g1, m_gr, L, twist_in, mv_fps: mv_fps_val, T_C, P_hPa,
            transonic_m, transonic_yd, transonic_src };
@@ -1402,7 +1434,7 @@ function calculate() {
 
   renderSgScale(r.Sg, btype);
   renderResults(r, units);
-  renderDriftTable(r.drift);
+  renderDriftTable(r.drift, r.tumbling);
   updateAtmMap();
 
   document.getElementById('sg-scale-wrap').style.display = 'block';
@@ -1421,7 +1453,7 @@ function renderSgScale(Sg, btype) {
 
   // For flat-base, show arrow at corrected Sg
   const isFlatBase = (btype === '2');
-  const SgDisplay = isFlatBase ? Sg * 1.15 : Sg;
+  const SgDisplay = isFlatBase ? Sg * FB_SG_FACTOR : Sg;
 
   const pct = Math.min(Math.max(SgDisplay / maxSg, 0), 1) * 100;
   arrow.style.left = pct + '%';
@@ -1431,11 +1463,7 @@ function renderSgScale(Sg, btype) {
   label.innerHTML = 'Sg = ' + SgDisplay.toFixed(4)
     + (tag ? ' <span style="font-size:11px;color:var(--muted);font-weight:400;">' + tag + '</span>' : '');
 
-  let hexCol;
-  if (SgDisplay >= 2.0)       hexCol = '#4fc3f7';
-  else if (SgDisplay >= 1.5) hexCol = '#4caf7d';
-  else if (SgDisplay >= 1.3) hexCol = '#e8943a';
-  else                       hexCol = '#e05a5a';
+  const hexCol = sgZone(SgDisplay).hex;
 
   label.style.color = hexCol;
   arrow.style.borderTopColor = hexCol;
@@ -1449,25 +1477,17 @@ function renderResults(r, units) {
   units = units || {};
   const Sg = r.Sg;
   const btype = document.getElementById('bullet-type').value;
-  const SgDisplay = (btype === '2') ? Sg * 1.15 : Sg;
+  const SgDisplay = (btype === '2') ? Sg * FB_SG_FACTOR : Sg;
   const hdr = document.getElementById('results-hdr');
+  const zone = sgZone(SgDisplay);
 
   // ── Header bar ──
-  if (SgDisplay >= 2.0) {
-    hdr.className = 'results-header blue';
-    hdr.textContent = '⚠ High Stability — Sg = ' + SgDisplay.toFixed(4) + '  (Sg ≥ 2.0)';
-  } else if (SgDisplay >= 1.5) {
-    hdr.className = 'results-header green';
-    hdr.textContent = '✓ Stable — Sg = ' + SgDisplay.toFixed(4) + '  (1.5 ≤ Sg < 2.0)';
-  } else if (SgDisplay >= 1.3) {
-    hdr.className = 'results-header orange';
-    hdr.textContent = '⚠ Marginally Stable — Sg = ' + SgDisplay.toFixed(4) + '  (1.3 ≤ Sg < 1.5)';
-  } else {
-    hdr.className = 'results-header red';
-    hdr.textContent = '✗ Unstable — Sg = ' + SgDisplay.toFixed(4) + '  (Sg < 1.3)';
-  }
+  const icon = zone.cls === 'green' ? '✓' : zone.cls === 'red' ? '✗' : '⚠';
+  hdr.className = 'results-header ' + zone.cls;
+  hdr.textContent = icon + ' ' + zone.name + ' — Sg = ' + SgDisplay.toFixed(4) + '  (' + zone.range + ')'
+    + (r.tumbling ? ' — the bullet tumbles; derived values are not shown' : '');
 
-  const sgClass = SgDisplay>=2.0 ? 'blue' : SgDisplay>=1.5 ? 'green' : SgDisplay>=1.3 ? 'orange' : 'red';
+  const sgClass = zone.cls;
 
   // G7 strings
   const g7rated = r.bc_g7_eff  !== null ? r.bc_g7_eff.toFixed(3)  : 'N/A';
@@ -1475,7 +1495,9 @@ function renderResults(r, units) {
   const g7src   = r.bc_g7_eff  !== null ? r.g7_source : '';
   const g7pct   = r.bc_g7_korr !== null ? (r.bc_g7_korr/r.bc_g7_eff*100).toFixed(1)+'%' : '';
 
-  const transonicStr  = r.transonic_m >= 5000
+  const transonicStr  = r.tumbling
+    ? '— (Sg < 1.0: bullet tumbles)'
+    : r.transonic_m >= 5000
     ? '> 5000 m / > 5468 yd (' + r.transonic_src + ')'
     : r.transonic_m > 0
       ? '~' + Math.round(r.transonic_m) + ' m / ~' + Math.round(r.transonic_yd) + ' yd (' + r.transonic_src + ')'
@@ -1519,10 +1541,10 @@ function renderResults(r, units) {
     + '<i>t</i> = twist rate (cal/turn)<br>'
     + '<i>d</i> = diameter (inches)<br>'
     + '<i>l</i> = length (calibers)<br>'
-    + '<i>fv</i> = (v/2800)^(1/3)<br>'
-    + '<i>f_atm</i> = √(760/P × T/288.15)<br><br>'
+    + '<i>fv</i> = (max(v, 1120 fps)/2800)^(1/3)<br>'
+    + '<i>f_atm</i> = (760/P) × (T/288.15)<br><br>'
     + (r.courtney
-        ? '<span style="color:var(--accent);">Courtney–Miller (2012) active:</span> metal-only length used in the (1+l²) term — the light polymer tip is excluded from the mass-distribution term, while the full length is kept for the aerodynamic term.'
+        ? '<span style="color:var(--accent);">Courtney–Miller (2012) active:</span> metal-only length used in the (1+l²) moment-of-inertia term — the light polymer tip is excluded from the mass-distribution term, while the full length is kept for the aerodynamic term.'
         : 'Polymer tip length = 0: standard Miller formula using full bullet length (conservative for polymer-tipped bullets). See [1] below.')
     + '</div></button>';
   var sgLabel = r.courtney ? 'Sg (Courtney–Miller [1])' : 'Sg';
@@ -1533,10 +1555,10 @@ function renderResults(r, units) {
     + '</div>';
 
   var transonicTip = '<button class="tip-btn" style="flex-shrink:0;margin-left:4px;">?<div class="tip-box">'
-    + 'Range at which the bullet decelerates to Mach 1.2 (~408 m/s at ISA) — the onset of the transonic region, beyond which Miller\'s Sg prediction becomes unreliable. See [6] for details.'
+    + 'Distance to Mach 1.2 (~408 m/s at ISA), the onset of the transonic region, beyond which Miller\'s Sg prediction becomes unreliable. Computed with the effective BC. See [6] for details.'
     + '</div></button>';
   html += '<div class="sum-row">'
-    + '<span class="sum-key" style="display:flex;align-items:center;gap:2px;">Transonic' + transonicTip + '</span>'
+    + '<span class="sum-key" style="display:flex;align-items:center;gap:2px;">Transonic (Mach 1.2)' + transonicTip + '</span>'
     + '<span></span>'
     + '<span class="sum-val orange">' + transonicStr + '</span>'
     + '</div>';
@@ -1544,16 +1566,16 @@ function renderResults(r, units) {
   var T_stable_disp, T_limit_disp;
   if (btype === '2') {
     // FB: corrected Sg is primary — swap main Sg with corrected, show uncorrected as secondary
-    var SgCorr = Sg * 1.15;
-    var sgCorrClass = SgCorr >= 1.5 ? 'green' : SgCorr >= 1.3 ? 'orange' : 'red';
+    var SgCorr = Sg * FB_SG_FACTOR;
+    var sgCorrClass = sgZone(SgCorr).cls;
     // Replace main Sg row label/value with corrected
     html = html.replace(
       '<span class="sum-val ' + sgClass + '">' + Sg.toFixed(4) + '</span>',
       '<span class="sum-val ' + sgCorrClass + '">' + SgCorr.toFixed(4) + ' <span style="font-size:10px;color:var(--muted);">(FB corr. [3])</span></span>'
     );
     html += row('Sg (Miller, uncorr.)', '', Sg.toFixed(4), 'muted');
-    // Twist corrected: T_corr = T / sqrt(1.15)
-    var fbFactor = Math.sqrt(1.15);
+    // Twist corrected: T_corr = T × FB_TWIST_FACTOR (a flat-base bullet tolerates a slower twist)
+    var fbFactor = FB_TWIST_FACTOR;
     T_stable_disp = '1:' + (Math.floor(r.T_opt * fbFactor * 100) / 100).toFixed(2) + '"';
     T_limit_disp  = '1:' + (Math.floor(r.T_min * fbFactor * 100) / 100).toFixed(2) + '"';
   } else if (btype === '3') {
@@ -1572,9 +1594,9 @@ function renderResults(r, units) {
   html += '<div class="sum-group">';
   html += '<div class="sum-group-title">Ballistic Coefficients</div>';
   html += row('BC G1', 'rated',     r.bc_g1.toFixed(3));
-  html += row('BC G1', 'effective ' + g1eff_pct, r.bc_eff.toFixed(3));
+  html += row('BC G1', r.tumbling ? 'effective' : 'effective ' + g1eff_pct, r.tumbling ? '— (Sg < 1.0)' : r.bc_eff.toFixed(3));
   html += row('BC G7', g7src || 'rated', g7rated);
-  html += row('BC G7', 'effective' + (g7eff_pct ? ' ' + g7eff_pct : ''), g7eff !== 'N/A' ? g7eff : 'N/A');
+  html += row('BC G7', 'effective' + (g7eff_pct && !r.tumbling ? ' ' + g7eff_pct : ''), r.tumbling ? '— (Sg < 1.0)' : (g7eff !== 'N/A' ? g7eff : 'N/A'));
   html += '</div>';
 
 
@@ -1590,8 +1612,8 @@ function renderResults(r, units) {
   const grid = document.getElementById('results-grid');
   grid.innerHTML = `
     ${ri('Sg (uncorrected)',       rv(r.Sg_uncorr.toFixed(4)), 'before velocity & atm. corr.')}
-    ${ri('Velocity factor fv',     rv(r.fv.toFixed(4)), 'fv = (mv / 2800)^(1/3)')}
-    ${ri('Atm. correction f_atm', rv(r.f_atm.toFixed(4)), '√((760/P_mmHg)·(T_K/288.15))')}
+    ${ri('Velocity factor fv',     rv(r.fv.toFixed(4)), 'fv = (max(mv, 1120 fps) / 2800)^(1/3)')}
+    ${ri('Atm. correction f_atm', rv(r.f_atm.toFixed(4)), '(760/P_mmHg)·(T_K/288.15)')}
     ${ri('Twist rate (calibers)',  rv(r.t_cal.toFixed(4)+' cal/turn'), '')}
     ${ri('SD (sectional density)', rv(r.SD.toFixed(4)+' lb/in²'), 'm / (d² × 7000)')}
     ${ri('Length (calibers)',      rv(r.lc.toFixed(3)+' cal'), 'L / D')}
@@ -1616,8 +1638,12 @@ function ri(lbl,val,sub) {
 // ─────────────────────────────────────────────
 //  SPIN DRIFT TABLE
 // ─────────────────────────────────────────────
-function renderDriftTable(drift) {
+function renderDriftTable(drift, tumbling) {
   const tb = document.getElementById('drift-tbody');
+  if (tumbling) {
+    tb.innerHTML = '<tr><td colspan="5" style="text-align:center;color:var(--red);">Sg &lt; 1.0 — the bullet tumbles; spin drift is not meaningful.</td></tr>';
+    return;
+  }
   tb.innerHTML = drift.map(d => {
     const yd   = (d.dm * 1.09361).toFixed(0);
     const reached = !isNaN(d.drift_inch);
@@ -1689,7 +1715,7 @@ function updateAtmMap() {
       const p_hp = dispToHpa(pressD[pi]);
       const r    = millerCalc(D_in, L_in, m_gr, twist_in, mv_fps, t_c, p_hp, bc_g1, bc_g7, btype, tip_in);
       const sgRaw = r.Sg;
-      const sgPlot = (btype === '2') ? sgRaw * 1.15 : sgRaw;
+      const sgPlot = (btype === '2') ? sgRaw * FB_SG_FACTOR : sgRaw;
       heatData.push({ x: tempsD[ti], y: pressD[pi], sg: sgPlot });
     }
   }
@@ -1698,7 +1724,8 @@ function updateAtmMap() {
   function sgColor(sg, alpha=0.85) {
     if (sg >= 2.0)  return `rgba(79,195,247,${alpha})`;
     if (sg >= 1.5) return `rgba(76,175,125,${alpha})`;
-    if (sg >= 1.3) return `rgba(232,148,58,${alpha})`;
+    if (sg >= 1.3) return `rgba(220,195,60,${alpha})`;
+    if (sg >= 1.0) return `rgba(232,148,58,${alpha})`;
     return `rgba(224,90,90,${alpha})`;
   }
 
@@ -1781,6 +1808,7 @@ function updateAtmMap() {
         const { ctx, chartArea: ca, scales: { x: xs, y: ys } } = chart;
         drawIsoLine(ctx, xs, ys, ca, tempsD, pressD, heatData, nT, nP, 1.5, '#ffffff', 2, '1.5');
         drawIsoLine(ctx, xs, ys, ca, tempsD, pressD, heatData, nT, nP, 1.3, '#ffffff88', 1.5, '1.3');
+        drawIsoLine(ctx, xs, ys, ca, tempsD, pressD, heatData, nT, nP, 1.0, '#ffffff88', 1.5, '1.0');
       }
     }]
   });
@@ -1833,7 +1861,7 @@ function drawIsoLine(ctx, xs, ys, ca, temps, press, heatData, nT, nP, level, col
     <div style="font-family:var(--mono);font-size:11px;letter-spacing:0.1em;text-transform:uppercase;color:var(--accent2);margin-bottom:16px;">About this calculator</div>
 
     <p style="color:var(--text);font-size:14px;margin-bottom:16px;">
-      Developed by a Czech-Swedish hunter and handloader, this tool is designed to evaluate bullet stability under realistic shooting conditions, with a focus on practical implications rather than purely theoretical values. It implements the <b>Miller Twist Rule</b> (2005, 2009), extended with outputs such as BC degradation and spin drift — making the consequences of insufficient stability explicit.<br><br>The goal is not only to compute a stability factor (S<sub>g</sub>), but to show what that value actually means in practice. The aim is to support informed decisions when selecting bullet length, weight, and twist rate — and to build intuition for how stability affects real-world performance.<br><br>Results have been verified against the excellent calculators at JBM Stability Calculator (online calculators retired in 2026) and <a href="https://bergerbullets.com/twist-rate-calculator/" target="_blank" style="color:var(--accent2);">Berger Twist Rate Calculator</a>, both of which deserve full credit for making ballistic science accessible to shooters.
+      Developed by a Czech-Swedish hunter and handloader, this tool is designed to evaluate bullet stability under realistic shooting conditions, with a focus on practical implications rather than purely theoretical values. It implements the <b>Miller Twist Rule</b> (2005, 2009), extended with outputs such as BC degradation and spin drift — making the consequences of insufficient stability explicit.<br><br>The goal is not only to compute a stability factor (S<sub>g</sub>), but to show what that value actually means in practice. The aim is to support informed decisions when selecting bullet length, weight, and twist rate — and to build intuition for how stability affects real-world performance.<br><br>Results have been checked against the excellent JBM Stability Calculator (online calculators retired in 2026), the <a href="https://bergerbullets.com/twist-rate-calculator/" target="_blank" style="color:var(--accent2);">Berger Twist Rate Calculator</a> and QuickTARGET — at standard conditions and, since v2.1, also in cold air and at altitude. These tools deserve full credit for making ballistic science accessible to shooters.
     </p>
 
     <p style="color:var(--text);font-size:14px;margin-bottom:16px;">
@@ -1855,10 +1883,11 @@ function drawIsoLine(ctx, xs, ys, ca, temps, press, heatData, nT, nP, level, col
 
     <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--border2);font-family:var(--mono);font-size:11px;color:var(--muted);line-height:1.9;">
       © 2026 Josef Ström Bartůněk · Companion to <a href="https://jsbartunek.github.io/josefs-external-ballistics/" target="_blank" style="color:var(--accent2);text-decoration:none;">Josef's External Ballistics Calculator</a> · Open source · GitHub Pages<br>
-      <span style="margin-top:4px;display:inline-block">v2.0.2 · Oct 7, 2026 — transonic result now marks an estimated G7 BC; footnote [6] clarified. Since v2.0: spin drift uses a full point-mass time of flight (values increase, most at long range).</span>
+      <span style="margin-top:4px;display:inline-block">v2.1 · Oct 11, 2026 — atmospheric correction now linear (as in Miller's rule): Sg is lower in cold air and higher at altitude, unchanged at standard conditions. Flat-base correction, G1→G7 factor and stability zones revised — see the changelog.</span>
       <details style="display:inline-block;margin-left:6px;cursor:pointer">
         <summary style="display:inline;color:var(--accent2);text-decoration:none;list-style:none">Changelog ▾</summary>
         <div style="margin-top:6px;padding:8px 12px;background:var(--bg);border-left:2px solid var(--border);line-height:1.7">
+          <b>v2.1</b> (Oct 11, 2026) — <b>Atmospheric correction is now linear in air density</b>, as in Miller's rule (previously the square root, chosen from comparisons made only at standard conditions). Sg is lower in cold air (−20 °C: about −6 %) and higher at altitude (850 hPa: about +9 %); unchanged at standard conditions. Verified against Berger and QuickTARGET at −20 °C. <b>Flat-base correction</b> applied in the correct domain: twist × 1.15, i.e. Sg × 1.32 (was Sg × 1.15). <b>G1→G7 factor</b> 1.98, the weighted mean of the data (was 1.95). <b>Five stability zones</b>: below 1.0 unstable (tumbles; derived values no longer shown), 1.0–1.3 marginal, 1.3–1.5 acceptable, 1.5–2.0 stable, above 2.0 very stable (previously everything below 1.3 was labelled unstable). Subsonic velocity floor (1120 fps) in Miller's velocity factor. Spin drift time of flight now uses the effective (stability-degraded) BC. G7 drag table reduced to the published 84 points (no numerical effect). Texts and references corrected.<br>
           <b>v2.0.2</b> (Oct 7, 2026) — Transonic distance labelled “G7 est.” when the G7 BC is estimated from G1; footnote [6] now describes which drag model and BC are used (no change to calculated values).<br>
           <b>v2.0.1</b> (Sep 20, 2026) — Links to the JBM online calculators removed (retired in 2026); the validation against JBM stands.<br>
           <b>v2.0</b> (Sep 20, 2026) — Spin drift: time of flight now comes from the same point-mass drag model as the transonic distance, at the entered temperature and pressure (the earlier approximation gave too short flight times, so drift values are now higher, about +15% at 200 m and +50% at 600 m); MOA column shows true MOA (was inches per 100 yd); flat-base correction now also applies to BC degradation, transonic distance and spin drift; page works with blocked browser storage; tooltips no longer flicker.<br>

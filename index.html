@@ -215,6 +215,8 @@
     gap: 6px;
   }
   .field-label span { color: var(--muted); font-size: 15px; }
+  .press-hint { font-family: var(--mono); font-size: 12px; color: var(--muted); text-align: right; margin-top: -4px; }
+  .press-hint:empty { display: none; }
 
   input[type="number"], input[type="text"], select {
     background: var(--input-bg);
@@ -289,7 +291,8 @@
     box-shadow: 0 8px 24px rgba(0,0,0,0.5);
     white-space: normal;
   }
-  .tip-btn .tip-box.tip-visible { display: block; }
+  .tip-btn .tip-box.tip-visible { display: block; max-height: 70vh; overflow-y: auto; }
+  .tip-btn .tip-box.tip-pinned { pointer-events: auto; }
   .tip-btn .tip-box code {
     font-family: var(--mono);
     font-size: 12px;
@@ -793,19 +796,50 @@ Higher temperature → lower air density → higher Sg.</div></button>
         <div class="field-label">
           Pressure
           <button class="tip-btn">?<div class="tip-box"><b>Atmospheric Pressure</b><br>
-Station pressure at shooting location (not sea-level corrected).<br>
-Part of atmospheric correction:<br>
+Air pressure as given by the selected <i>pressure reference</i> below.<br>
+Part of atmospheric correction, with P = actual pressure on site:<br>
 <code>f_atm = (760/P_mmHg) × (T_K / 288.15)</code><br>
 Lower pressure (high altitude) → lower air density → higher Sg.<br><br>
+Allowed: 850–1100 hPa (25.10–32.48 inHg) at sea level, 400–1100 hPa (11.81–32.48 inHg) on site.<br><br>
 Humidity is assumed to be 0% (dry air, ICAO standard) — see <a href="#fn7" class="fn-link">[7]</a> below.</div></button>
         </div>
-        <input type="text" inputmode="decimal" id="press" value="1013" step="0.5" min="700" max="1100">
+        <input type="text" inputmode="decimal" id="press" value="1013" step="0.5">
         <select id="press-unit"      onchange="convertField('press',      this)">
           <option value="hPa" selected>hPa</option>
           <option value="mbar">mbar</option>
           <option value="inHg">inHg</option>
         </select>
       </div>
+
+      <div class="field" style="grid-template-columns:1fr auto;">
+        <div class="field-label">
+          Pressure reference
+          <button class="tip-btn">?<div class="tip-box"><b>Is your pressure value reduced to sea level, or the actual pressure where you are?</b><br><br>
+<b>Sea level:</b> weather apps, forecasts and weather reports almost always give pressure reduced to sea level (also called MSL, QFF, QNH or “relative” pressure), so that weather maps can be compared. Many home weather stations show it too. Enter your elevation, and the calculator converts the value to the actual pressure on site.<br><br>
+<b>On site:</b> the actual pressure at the shooting site (also called station or “absolute” pressure), for example from a Kestrel or a barometer that is not adjusted to sea level. It is used as entered.<br><br>
+<b>How to check:</b> at a given moment, sea-level values are roughly the same across your region (about 1000–1030 hPa), while the pressure on site drops by about 1.2 hPa per 10 m of elevation. If you are at 500 m and your source shows about 1013 hPa, it is a sea-level value.</div></button>
+        </div>
+        <select id="psrc" style="width:auto;text-align:left;">
+          <option value="sea" selected>Sea level</option>
+          <option value="station">On site</option>
+        </select>
+      </div>
+
+      <div class="field" id="elev-field">
+        <div class="field-label">
+          Elevation
+          <button class="tip-btn">?<div class="tip-box"><b>Elevation</b><br>
+Elevation of the shooting site above sea level. Used only with a sea-level pressure, to convert it to the actual pressure on site:<br>
+<code>P = P₀ · (1 − L·h/T₀)^n</code>, T₀ = T + L·h, L = 0.0065 K/m, n = 5.2557<br><br>
+Allowed: −500 to 6000 m (−1640 to 19 685 ft). Find it in a map app or your phone's compass app.</div></button>
+        </div>
+        <input type="text" inputmode="text" id="elev" value="0" step="10">
+        <select id="elev-unit"       onchange="convertField('elev',       this)">
+          <option value="m" selected>m</option>
+          <option value="ft">ft</option>
+        </select>
+      </div>
+      <div class="press-hint" id="press-hint"></div>
 
     </div>
   </div>
@@ -908,7 +942,8 @@ Humidity is assumed to be 0% (dry air, ICAO standard) — see <a href="#fn7" cla
       <div class="f-row"><span class="f-name">Sg (standard):</span><span class="f-eq">Sg₀ = 30·m / (t²·D³·lc·(1+lc²))</span></div>
       <div class="f-row"><span class="f-name">Sg (Courtney <a href="#fn1" class="fn-link">[1]</a>):</span><span class="f-eq">Sg₀ = 30·m / (t²·D³·lc_total·(1+lc_metal²)) &nbsp;[lc_metal = (L−tip)/D]</span></div>
       <div class="f-row"><span class="f-name">Velocity factor:</span><span class="f-eq">fv = (max(v, 1120) / 2800)^(1/3)  &nbsp;[v in fps]</span></div>
-      <div class="f-row"><span class="f-name">Atm. correction *:</span><span class="f-eq">f_atm = (760/P_mmHg) · (T_K/288.15)</span></div>
+      <div class="f-row"><span class="f-name">Atm. correction *:</span><span class="f-eq">f_atm = (760/P_mmHg) · (T_K/288.15) &nbsp;[P = actual pressure on site]</span></div>
+      <div class="f-row"><span class="f-name">Pressure on site:</span><span class="f-eq">P = P₀ · (1 − L·h/T₀)^n, T₀ = T + L·h, L = 0.0065 K/m, n = 5.2557 &nbsp;[sea-level value P₀; on site: P as entered]</span></div>
       <div class="f-row"><span class="f-name">Sg (corrected):</span><span class="f-eq">Sg = Sg₀ · fv · f_atm</span></div>
       <div class="f-row"><span class="f-name">Stable twist:</span><span class="f-eq">T_opt = D · √( 30·m·fv·f_atm / (1.5·D³·lc_total·(1+lc_metal²)) )  &nbsp;[Sg = 1.5, displayed floor to 0.01"]</span></div>
       <div class="f-row"><span class="f-name">Minimum twist:</span><span class="f-eq">T_min = D · √( 30·m·fv·f_atm / (1.3·D³·lc_total·(1+lc_metal²)) )  &nbsp;[Sg = 1.3, displayed floor to 0.01"]</span></div>
@@ -981,6 +1016,7 @@ const BSC_INPUTS = [
   'mv','mv-unit',
   'temp','temp-unit',
   'press','press-unit',
+  'psrc','elev','elev-unit',
   't-min','t-max','p-min','p-max'
 ];
 
@@ -1003,6 +1039,11 @@ function restoreInputs() {
       var el = document.getElementById(id);
       if (el && data[id] !== undefined) el.value = data[id];
     });
+    // A stale or unknown pressure source or elevation unit falls back to the default
+    var ps = document.getElementById('psrc');
+    if (ps && ps.value !== 'sea' && ps.value !== 'station') ps.value = 'sea';
+    var eu = document.getElementById('elev-unit');
+    if (eu && eu.value !== 'm' && eu.value !== 'ft') eu.value = 'm';
     // Trigger flatbase note if needed
     updateFlatbaseNote();
   } catch(e) {}
@@ -1300,6 +1341,7 @@ var unitConverters = {
   'mv':         { units: ['fps', 'ms'],      fn: convVelocity},
   'temp':       { units: ['C', 'F'],         fn: convTemp    },
   'press':      { units: ['hPa', 'mbar', 'inHg'],    fn: convPress   },
+  'elev':       { units: ['m', 'ft'],      fn: convElev    },
 };
 
 function convLength(val, from, to) {
@@ -1318,6 +1360,10 @@ function convTemp(val, from, to) {
   var c = from === 'F' ? (val - 32) / 1.8 : val;
   return to === 'F' ? c * 1.8 + 32 : c;
 }
+function convElev(val, from, to) {
+  var m = from === 'ft' ? val * 0.3048 : val;
+  return to === 'ft' ? m / 0.3048 : m;
+}
 function convPress(val, from, to) {
   // mbar and hPa are numerically identical (1 mbar = 1 hPa)
   var hpa = from === 'inHg' ? val * 33.8639 : val;
@@ -1329,6 +1375,7 @@ var unitSteps = {
   'inch': 3, 'mm': 2, 'gr': 1, 'g': 2,
   'fps': 0, 'ms': 1, 'C': 1, 'F': 1,
   'hPa': 1, 'mbar': 1, 'inHg': 2,
+  'm': 1, 'ft': 0,
 };
 
 function convertField(fieldId, selectEl) {
@@ -1351,7 +1398,8 @@ function convertField(fieldId, selectEl) {
 
   // Update step attribute
   var stepMap = { 'inch':0.001, 'mm':0.01, 'gr':0.1, 'g':0.01,
-                  'fps':10, 'ms':1, 'C':0.5, 'F':1, 'hPa':0.5, 'mbar':0.5, 'inHg':0.01 };
+                  'fps':10, 'ms':1, 'C':0.5, 'F':1, 'hPa':0.5, 'mbar':0.5, 'inHg':0.01,
+                  'm':10, 'ft':10 };
   if (stepMap[toUnit]) input.step = stepMap[toUnit];
 
   // Also convert atm map range inputs if temp or pressure unit changed
@@ -1390,13 +1438,60 @@ function convertField(fieldId, selectEl) {
 // Initialize data-prev on all unit selects so first change works correctly
 document.addEventListener('DOMContentLoaded', function() {
   ['caliber-unit','bullet-len-unit','tip-len-unit','bullet-wt-unit',
-   'twist-unit','mv-unit','temp-unit','press-unit'].forEach(function(id) {
+   'twist-unit','mv-unit','temp-unit','press-unit','elev-unit'].forEach(function(id) {
     var sel = document.getElementById(id);
     if (sel) sel.dataset.prev = sel.value;
   });
 });
 
 
+
+// ─────────────────────────────────────────────
+//  PRESSURE REFERENCE AND ELEVATION
+// ─────────────────────────────────────────────
+// A sea-level pressure (as from weather apps) is converted to the actual pressure on site
+// with the elevation h and the entered temperature T (weather-service reduction,
+// T₀ = T + L·h): P = P₀ · (1 − L·h/T₀)^n, n = g·M_d/(R·L) = 5.255715.
+// At h = 0 the factor is exactly 1. A pressure on site is used as entered.
+const LAPSE_K_PER_M = 0.0065;
+const BARO_EXP      = 9.80665 * 0.028964 / (8.31446 * LAPSE_K_PER_M);
+const PRESS_BOUNDS_HPA = { sea: [850, 1100], station: [400, 1100] };   // value as entered
+const PRESS_BOUND_SLACK_HPA = 0.1;   // accepts the rounded inHg bounds shown (25.10, 11.81 inHg)
+const ELEV_MIN_M = -500, ELEV_MAX_M = 6000;
+
+function toSitePressure(p_hPa, temp_C, src, elev_m) {
+  if (src !== 'sea') return p_hPa;
+  const T0 = temp_C + 273.15 + LAPSE_K_PER_M * elev_m;
+  return p_hPa * Math.pow(1 - LAPSE_K_PER_M * elev_m / T0, BARO_EXP);
+}
+
+function readPressSource() {
+  const src = document.getElementById('psrc').value === 'station' ? 'station' : 'sea';
+  const raw = parseNum(document.getElementById('elev').value);
+  const elev_m = src === 'sea' ? convElev(raw, document.getElementById('elev-unit').value, 'm') : 0;
+  return { src, elev_m };
+}
+
+// Shows the elevation field only for a sea-level pressure, and the converted pressure on site.
+function applyPressSource() {
+  const field = document.getElementById('elev-field');
+  const hint  = document.getElementById('press-hint');
+  if (!field || !hint) return;
+  const { src, elev_m } = readPressSource();
+  field.style.display = src === 'station' ? 'none' : '';
+  const unit = document.getElementById('press-unit').value;
+  const T_C  = toCelsius(parseNum(document.getElementById('temp').value), document.getElementById('temp-unit').value);
+  const P    = toHpa(parseNum(document.getElementById('press').value), unit);
+  if (src === 'sea' && elev_m !== 0 && isFinite(T_C) && isFinite(P) && elev_m >= ELEV_MIN_M && elev_m <= ELEV_MAX_M) {
+    const site = toSitePressure(P, T_C, src, elev_m);
+    hint.textContent = '→ on site: ' + (unit === 'inHg' ? (site / 33.8639).toFixed(2) : site.toFixed(1)) + ' ' + unit;
+  } else {
+    hint.textContent = '';
+  }
+}
+document.addEventListener('input',  applyPressSource);
+document.addEventListener('change', applyPressSource);
+document.addEventListener('DOMContentLoaded', applyPressSource);
 
 // ─────────────────────────────────────────────
 //  MAIN CALCULATE
@@ -1439,13 +1534,23 @@ function calculate() {
     alert('Please enter a temperature between −100 and +100 °C (−148 to +212 °F).');
     return;
   }
-  if (!isNumField('press') || !(P_hPa > 0)) {
-    alert('Please enter a positive air pressure.');
+  const { src: p_src, elev_m } = readPressSource();
+  const [pMin, pMax] = PRESS_BOUNDS_HPA[p_src];
+  if (!isNumField('press') || !(P_hPa >= pMin - PRESS_BOUND_SLACK_HPA && P_hPa <= pMax + PRESS_BOUND_SLACK_HPA)) {
+    alert(p_src === 'sea'
+      ? 'Sea-level pressure must be 850–1100 hPa (25.10–32.48 inHg).'
+      : 'Pressure on site must be 400–1100 hPa (11.81–32.48 inHg).');
     return;
   }
+  if (p_src === 'sea' && (!isNumField('elev') || !(elev_m >= ELEV_MIN_M && elev_m <= ELEV_MAX_M))) {
+    alert('Please enter an elevation between −500 and 6000 m (−1640 and 19 685 ft).');
+    return;
+  }
+  // Actual pressure on site; all physics below uses it
+  const P_site_hPa = toSitePressure(P_hPa, T_C, p_src, elev_m);
 
-  const r = millerCalc(D_in, L_in, m_gr, twist_in, mv_fps, T_C, P_hPa, bc_g1, bc_g7, btype, tip_in);
-  lastParams = { D_in, L_in, m_gr, twist_in, mv_fps, bc_g1, bc_g7, btype, T_C, P_hPa, tip_in };
+  const r = millerCalc(D_in, L_in, m_gr, twist_in, mv_fps, T_C, P_site_hPa, bc_g1, bc_g7, btype, tip_in);
+  lastParams = { D_in, L_in, m_gr, twist_in, mv_fps, bc_g1, bc_g7, btype, T_C, P_hPa: P_site_hPa, tip_in };
 
   renderSgScale(r.Sg, btype);
   renderResults(r, units);
@@ -1497,7 +1602,7 @@ function renderResults(r, units) {
   const zone = sgZone(SgDisplay);
 
   // ── Header bar ──
-  const icon = zone.cls === 'green' ? '✓' : zone.cls === 'red' ? '✗' : '⚠';
+  const icon = zone.cls === 'red' ? '✗' : (zone.cls === 'orange' || zone.cls === 'yellow') ? '⚠' : '✓';
   hdr.className = 'results-header ' + zone.cls;
   hdr.textContent = icon + ' ' + zone.name + ' — Sg = ' + SgDisplay.toFixed(4) + '  (' + zone.range + ')'
     + (r.tumbling ? ' — the bullet tumbles; derived values are not shown' : '');
@@ -1809,7 +1914,7 @@ function updateAtmMap() {
           min: tMinD, max: tMaxD
         },
         y: {
-          title: { display: true, text: 'Pressure (' + pressUnit + ')', color: cMuted,
+          title: { display: true, text: 'Pressure on site (' + pressUnit + ')', color: cMuted,
                    font: { family: 'IBM Plex Mono', size: 13 } },
           ticks: { color: cMuted, font: { family:'IBM Plex Mono', size:12 } },
           grid:  { color: cGrid },
@@ -1899,10 +2004,11 @@ function drawIsoLine(ctx, xs, ys, ca, temps, press, heatData, nT, nP, level, col
     <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--border2);font-family:var(--mono);font-size:11px;color:var(--muted);line-height:1.9;">
       © 2026 Josef Ström Bartůněk · Companion to <a href="https://jsbartunek.github.io/josefs-external-ballistics/" target="_blank" style="color:var(--accent2);text-decoration:none;">Josef's External Ballistics Calculator</a> · Open source · GitHub Pages<br>
       Drag tables (G1, G7): <a href="https://github.com/gehtsoft-usa/BallisticCalculator1" target="_blank" style="color:var(--accent2);text-decoration:none">Gehtsoft BallisticCalculator</a>, LGPL-2.1.<br>
-      <span style="margin-top:4px;display:inline-block">v2.1.1 · Oct 12, 2026 — input checks for tip length, temperature and pressure; twist formulas shown with the Courtney–Miller terms.</span>
+      <span style="margin-top:4px;display:inline-block">v2.2 · Oct 14, 2026 — pressure reference (sea level or on site) and elevation; pinnable tooltips.</span>
       <details style="display:inline-block;margin-left:6px;cursor:pointer">
         <summary style="display:inline;color:var(--accent2);text-decoration:none;list-style:none">Changelog ▾</summary>
         <div style="margin-top:6px;padding:8px 12px;background:var(--bg);border-left:2px solid var(--border);line-height:1.7">
+          <b>v2.2</b> (Oct 14, 2026) — <b>Pressure reference and elevation.</b> Weather apps and reports almost always give pressure reduced to sea level, also for your own town; with <i>Sea level</i> the calculator converts the value to the actual pressure on site from the entered elevation and temperature (weather-service reduction, T₀ = T + L·h). <i>On site</i> uses the value as entered. The default is sea level at 0 m, which gives exactly the same results as before. The converted pressure on site is shown under the inputs, and the atmospheric map's pressure axis is the pressure on site. New input checks: pressure 850–1100 hPa at sea level, 400–1100 hPa on site; elevation −500 to 6000 m (an empty field is rejected). Sg ≥ 2.0 (“very stable”) now shows ✓ instead of ⚠. <b>Tooltips</b>: a click or tap on “?” pins the tip, so it stays open while you scroll; long tips scroll inside; close with another click on “?”, a click or tap outside, or Escape.<br>
           <b>v2.1.1</b> (Oct 12, 2026) — Input checks: a polymer tip must be shorter than the bullet (it was silently ignored), temperature between −100 and +100 °C and a positive pressure are required (an empty field was read as 0, and 0 hPa gave an infinite Sg). The twist formulas in the formula section now show the Courtney–Miller terms lc_total and lc_metal, as the calculation already used them. Grams to grains with the exact factor 15.4323584 (was 15.4324; no visible effect). Attribution for the drag tables (Gehtsoft BallisticCalculator, LGPL-2.1) added.<br>
           <b>v2.1</b> (Oct 11, 2026) — <b>Atmospheric correction is now linear in air density</b>, as in Miller's rule (previously the square root, chosen from comparisons made only at standard conditions). Sg is lower in cold air (−20 °C: about −6 %) and higher at altitude (850 hPa: about +9 %); unchanged at standard conditions. Verified against Berger and QuickTARGET at −20 °C. <b>Flat-base correction</b> applied in the correct domain: twist × 1.15, i.e. Sg × 1.32 (was Sg × 1.15). <b>G1→G7 factor</b> 1.98, the weighted mean of the data (was 1.95). <b>Five stability zones</b>: below 1.0 unstable (tumbles; derived values no longer shown), 1.0–1.3 marginal, 1.3–1.5 acceptable, 1.5–2.0 stable, above 2.0 very stable (previously everything below 1.3 was labelled unstable). Subsonic velocity floor (1120 fps) in Miller's velocity factor. Spin drift time of flight now uses the effective (stability-degraded) BC. G7 drag table reduced to the published 84 points (no numerical effect). Texts and references corrected.<br>
           <b>v2.0.2</b> (Oct 7, 2026) — Transonic distance labelled “G7 est.” when the G7 BC is estimated from G1; footnote [6] now describes which drag model and BC are used (no change to calculated values).<br>
@@ -1976,8 +2082,11 @@ document.addEventListener('keydown', function(e) {
 });
 
 // ── Tooltip system — JS-driven, event delegation, works for dynamic elements ──
+// Hover shows a tip on desktop; a click or tap on "?" pins it, so it stays open while the
+// page or the tip itself is scrolled. A pinned tip closes on another click/tap on "?",
+// a click or tap outside it (not a scroll), or Escape.
 (function() {
-  var openTimer = null, activeBtn = null;
+  var openTimer = null, activeBtn = null, pinned = false;
 
   function showTip(btn) {
     if (activeBtn && activeBtn !== btn) hideTip(activeBtn);
@@ -2010,12 +2119,20 @@ document.addEventListener('keydown', function(e) {
     if (!btn) return;
     btn.classList.remove('tip-active');
     var box = btn.querySelector('.tip-box');
-    if (box) box.classList.remove('tip-visible');
-    if (activeBtn === btn) activeBtn = null;
+    if (box) box.classList.remove('tip-visible', 'tip-pinned');
+    if (activeBtn === btn) { activeBtn = null; pinned = false; }
+  }
+
+  function pinTip(btn) {
+    showTip(btn);
+    pinned = true;
+    var box = btn.querySelector('.tip-box');
+    if (box) box.classList.add('tip-pinned');
   }
 
   // Mouse — delegation on document
   document.addEventListener('mouseover', function(e) {
+    if (pinned) return;
     var btn = e.target.closest('.tip-btn');
     if (!btn) return;
     if (btn === activeBtn || (e.relatedTarget && btn.contains(e.relatedTarget))) return; // moving inside the same tip
@@ -2027,20 +2144,44 @@ document.addEventListener('keydown', function(e) {
     if (!btn) return;
     if (e.relatedTarget && btn.contains(e.relatedTarget)) return; // still inside button / tip box
     clearTimeout(openTimer);
+    if (pinned) return;
     hideTip(btn);
   });
 
-  // Touch — tap to toggle
-  document.addEventListener('touchstart', function(e) {
+  // Click or tap — pin, unpin, or close from outside
+  document.addEventListener('click', function(e) {
+    if (e.target.closest('.tip-box')) {               // reading or scrolling inside an open tip
+      if (e.target.closest('a') && activeBtn) hideTip(activeBtn);   // a link inside the tip navigates away
+      return;
+    }
     var btn = e.target.closest('.tip-btn');
     if (btn) {
       e.preventDefault();
-      if (activeBtn === btn) { hideTip(btn); return; }
-      showTip(btn);
-    } else if (activeBtn) {
-      hideTip(activeBtn);
+      clearTimeout(openTimer);
+      if (pinned && activeBtn === btn) hideTip(btn); else pinTip(btn);
+      return;
     }
-  }, {passive: false});
+    if (activeBtn) hideTip(activeBtn);
+  });
+
+  // Touch — a tap outside closes the tip (some mobile browsers send no click for taps on plain
+  // text); a scroll gesture does not.
+  var touchX = 0, touchY = 0;
+  document.addEventListener('touchstart', function(e) {
+    var t = e.touches[0];
+    touchX = t.clientX; touchY = t.clientY;
+  }, {passive: true});
+  document.addEventListener('touchend', function(e) {
+    if (!activeBtn) return;
+    var t = e.changedTouches[0];
+    if (Math.abs(t.clientX - touchX) > 10 || Math.abs(t.clientY - touchY) > 10) return;
+    if (e.target.closest('.tip-box') || e.target.closest('.tip-btn')) return;
+    hideTip(activeBtn);
+  }, {passive: true});
+
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape' && activeBtn) hideTip(activeBtn);
+  });
 })();
 
 

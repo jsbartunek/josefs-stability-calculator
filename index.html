@@ -134,6 +134,10 @@
     transition: border-color 0.15s;
   }
   .theme-toggle:hover { border-color: var(--accent2); color: var(--text); }
+  .theme-toggle:focus-visible { outline: 2px solid var(--accent2); outline-offset: 3px; }
+  .stale-banner { display: none; font-family: var(--mono); font-size: 12px; line-height: 1.6; color: var(--orange); background: var(--surface); border: 1px solid var(--orange); border-radius: 4px; padding: 10px 14px; margin: 0 0 16px; }
+  .results-stale { opacity: 0.4; }
+  .atm-err { display: none; font-family: var(--mono); font-size: 12px; color: var(--orange); margin: 6px 0 10px; }
   .toggle-track {
     width: 32px; height: 16px;
     border-radius: 8px;
@@ -619,7 +623,7 @@
   <button onclick="document.getElementById('about-modal').style.display='flex'" style="background:none;border:1px solid var(--border);color:var(--muted);font-family:var(--mono);font-size:11px;padding:5px 14px;border-radius:20px;cursor:pointer;letter-spacing:0.06em;transition:all 0.15s;" onmouseover="this.style.borderColor='var(--accent2)';this.style.color='var(--text)'" onmouseout="this.style.borderColor='var(--border)';this.style.color='var(--muted)'">ABOUT</button>
   <a href="https://jsbartunek.github.io/josefs-external-ballistics/" target="_blank" style="font-family:var(--mono);font-size:11px;color:var(--muted);text-decoration:none;border:1px solid var(--border);padding:5px 14px;border-radius:20px;white-space:nowrap;transition:all 0.15s;" onmouseover="this.style.borderColor='var(--accent2)';this.style.color='var(--text)'" onmouseout="this.style.borderColor='var(--border)';this.style.color='var(--muted)'">EXT. BALLISTICS ↗</a>
   <div class="header-spacer"></div>
-  <div class="theme-toggle" onclick="toggleTheme()" id="theme-btn">
+  <div class="theme-toggle" onclick="toggleTheme()" id="theme-btn" role="button" tabindex="0" aria-label="Switch between light and dark theme" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleTheme();}">
     <div class="toggle-track" id="toggle-track">
       <div class="toggle-knob"></div>
     </div>
@@ -849,6 +853,8 @@ Allowed: −500 to 6000 m (−1640 to 19 685 ft). Find it in a map app or your p
   </div>
 </section>
 
+<div class="stale-banner" id="stale-banner">⚠ The results below are from the last successful calculation and do not match the current input. Correct the input and calculate again.</div>
+
 <!-- ── 2. Sg SCALE ── -->
 <section id="sg-scale-wrap">
   <div class="section-label">02 — Gyroscopic Stability Factor</div>
@@ -900,6 +906,7 @@ Allowed: −500 to 6000 m (−1640 to 19 685 ft). Find it in a map app or your p
       </div>
       <button class="calc-btn" style="width:auto;padding:6px 20px;font-size:13px;margin-top:0;flex-shrink:0;" onclick="updateAtmMap()">UPDATE MAP</button>
     </div>
+    <div class="atm-err" id="atm-err"></div>
     <canvas id="atm-chart" height="280"></canvas>
     <div style="margin-top:10px;font-family:var(--mono);font-size:14px;color:var(--muted);display:flex;gap:24px;flex-wrap:wrap;">
       <span style="display:flex;gap:20px;flex-wrap:wrap;font-family:var(--mono);font-size:14px;"><span style="color:#e05a5a;">● Sg &lt; 1.0 — Unstable</span><span style="color:#e8943a;">● 1.0 ≤ Sg &lt; 1.3 — Marginal</span><span style="color:#dcc33c;">● 1.3 ≤ Sg &lt; 1.5 — Acceptable</span><span style="color:#4caf7d;">● 1.5 ≤ Sg &lt; 2.0 — Stable</span><span style="color:#4fc3f7;">● Sg ≥ 2.0 — Very stable</span><span style="color:#954ce9;">● Current conditions</span></span>
@@ -1128,7 +1135,7 @@ function sgZone(sg) {
 //  All inputs in: inch, gr, fps, °C, hPa
 //  Returns object with all results
 // ─────────────────────────────────────────────
-function millerCalc(D_in, L_in, m_gr, twist_in, mv_fps, T_C, P_hPa, bc_g1, bc_g7_in, btype, tip_in) {
+function millerCalc(D_in, L_in, m_gr, twist_in, mv_fps, T_C, P_hPa, bc_g1, bc_g7_in, btype, tip_in, sgOnly) {
   const D     = D_in;
   const L     = L_in;
   const t_cal = twist_in / D;
@@ -1157,6 +1164,8 @@ function millerCalc(D_in, L_in, m_gr, twist_in, mv_fps, T_C, P_hPa, bc_g1, bc_g7
   // governs BC degradation and spin drift, so that all outputs agree with the headline value.
   const Sg_eff = (btype === '2') ? Sg * FB_SG_FACTOR : Sg;
   const tumbling = Sg_eff < 1.0;  // below 1.0 the bullet tumbles: derived values are not meaningful
+  // The atmospheric map needs only Sg; skip the BC, twist, transonic and TOF work (v2.2.1).
+  if (sgOnly) return { Sg, Sg_eff, tumbling };
 
   // BC effective
   const bc_eff = Sg_eff >= 1.5 ? bc_g1 : bc_g1 * Math.max(0, 1 - (1.5 - Sg_eff) * 0.30);
@@ -1325,8 +1334,29 @@ function millerCalc(D_in, L_in, m_gr, twist_in, mv_fps, T_C, P_hPa, bc_g1, bc_g7
 //  PARSE NUMBER — accepts both , and . as decimal
 // ─────────────────────────────────────────────
 function parseNum(str) {
+  // Strict (v2.2.1): the whole field must be a number — "12abc" is rejected instead of read as 12,
+  // and an empty or invalid field gives NaN instead of a silent 0. Comma or point as decimal.
   if (typeof str === 'number') return str;
-  return parseFloat(String(str).trim().replace(/,/g, '.')) || 0;
+  const s = String(str).trim().replace(/,/g, '.');
+  return /^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?$/.test(s) ? Number(s) : NaN;
+}
+// Optional field: empty → 0, otherwise strict.
+function optNum(str) {
+  return String(str).trim() === '' ? 0 : parseNum(str);
+}
+
+// ── Stale results (v2.2.1) ──
+// When a calculation stops on an input error, the previous results stay visible but are
+// dimmed and marked as not matching the current input.
+let _hasResults = false;
+function setResultsStale(stale) {
+  const show = stale && _hasResults;
+  ['sg-scale-wrap', 'results-box', 'atm-section', 'drift-section'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.classList.toggle('results-stale', show);
+  });
+  const banner = document.getElementById('stale-banner');
+  if (banner) banner.style.display = show ? 'block' : 'none';
 }
 
 
@@ -1389,12 +1419,14 @@ function convertField(fieldId, selectEl) {
   var conv = unitConverters[fieldId];
   if (!conv) return;
 
+  // An empty or invalid field is left as it is (v2.2.1: empty was converted as 0); the map
+  // ranges below are still converted.
   var raw = parseNum(input.value);
-  if (isNaN(raw)) return;
-
-  var converted = conv.fn(raw, fromUnit, toUnit);
-  var decimals  = unitSteps[toUnit] !== undefined ? unitSteps[toUnit] : 3;
-  input.value   = converted.toFixed(decimals);
+  if (!isNaN(raw)) {
+    var converted = conv.fn(raw, fromUnit, toUnit);
+    var decimals  = unitSteps[toUnit] !== undefined ? unitSteps[toUnit] : 3;
+    input.value   = converted.toFixed(decimals);
+  }
 
   // Update step attribute
   var stepMap = { 'inch':0.001, 'mm':0.01, 'gr':0.1, 'g':0.01,
@@ -1407,8 +1439,9 @@ function convertField(fieldId, selectEl) {
     ['t-min','t-max'].forEach(function(id) {
       var el = document.getElementById(id);
       if (!el) return;
-      var v = convTemp(parseNum(el.value), fromUnit, toUnit);
-      el.value = v.toFixed(toUnit === 'F' ? 0 : 1);
+      var raw = parseNum(el.value);
+      if (isNaN(raw)) return;
+      el.value = convTemp(raw, fromUnit, toUnit).toFixed(toUnit === 'F' ? 0 : 1);
     });
     ['t-unit-lbl','t-unit-lbl2'].forEach(function(id) {
       var el = document.getElementById(id);
@@ -1419,8 +1452,9 @@ function convertField(fieldId, selectEl) {
     ['p-min','p-max'].forEach(function(id) {
       var el = document.getElementById(id);
       if (!el) return;
-      var v = convPress(parseNum(el.value), fromUnit, toUnit);
-      el.value = v.toFixed(toUnit === 'inHg' ? 2 : 1);
+      var raw = parseNum(el.value);
+      if (isNaN(raw)) return;
+      el.value = convPress(raw, fromUnit, toUnit).toFixed(toUnit === 'inHg' ? 2 : 1);
     });
     ['p-unit-lbl','p-unit-lbl2'].forEach(function(id) {
       var el = document.getElementById(id);
@@ -1497,16 +1531,17 @@ document.addEventListener('DOMContentLoaded', applyPressSource);
 //  MAIN CALCULATE
 // ─────────────────────────────────────────────
 function calculate() {
+  setResultsStale(true);   // cleared again only when this calculation succeeds
   const D_in    = toInch(parseNum(document.getElementById('caliber').value),    document.getElementById('caliber-unit').value);
   const L_in    = toInch(parseNum(document.getElementById('bullet-len').value), document.getElementById('bullet-len-unit').value);
-  const tip_in  = toInch(parseNum(document.getElementById('tip-len').value),    document.getElementById('tip-len-unit').value);
+  const tip_in  = toInch(optNum(document.getElementById('tip-len').value),      document.getElementById('tip-len-unit').value);
   const m_gr    = toGr  (parseNum(document.getElementById('bullet-wt').value),  document.getElementById('bullet-wt-unit').value);
   const twist_in= toInch(parseNum(document.getElementById('twist').value),      document.getElementById('twist-unit').value);
   const mv_fps  = toFps (parseNum(document.getElementById('mv').value),         document.getElementById('mv-unit').value);
   const T_C     = toCelsius(parseNum(document.getElementById('temp').value),    document.getElementById('temp-unit').value);
   const P_hPa   = toHpa (parseNum(document.getElementById('press').value),      document.getElementById('press-unit').value);
   const bc_g1   = parseNum(document.getElementById('bc-g1').value);
-  const bc_g7   = parseNum(document.getElementById('bc-g7').value);
+  const bc_g7   = optNum(document.getElementById('bc-g7').value);
   const btype   = document.getElementById('bullet-type').value;
 
   const units = {
@@ -1519,14 +1554,18 @@ function calculate() {
     caliber: document.getElementById('caliber-unit').value,
   };
 
-  if (D_in <= 0 || L_in <= 0 || m_gr <= 0 || twist_in <= 0 || mv_fps <= 0 || bc_g1 <= 0) {
+  if (!(D_in > 0) || !(L_in > 0) || !(m_gr > 0) || !(twist_in > 0) || !(mv_fps > 0) || !(bc_g1 > 0)) {
     alert('Please enter positive values for caliber, bullet length, weight, twist rate, muzzle velocity and BC G1.');
     return;
   }
   // Input rules: 0 <= tip < length, -100 < T < 100 °C, p > 0.
   // Temperature and pressure must be entered explicitly (an empty field would otherwise read as 0).
-  const isNumField = id => isFinite(parseFloat(String(document.getElementById(id).value).trim().replace(/,/g, '.')));
-  if (tip_in < 0 || tip_in >= L_in) {
+  const isNumField = id => isFinite(parseNum(document.getElementById(id).value));
+  if (!(bc_g7 >= 0)) {
+    alert('BC G7 must be a positive number, or empty if you do not have one.');
+    return;
+  }
+  if (!(tip_in >= 0 && tip_in < L_in)) {
     alert('Polymer tip length must be at least 0 and shorter than the total bullet length (0 = no polymer tip).');
     return;
   }
@@ -1561,6 +1600,8 @@ function calculate() {
   document.getElementById('results-box').style.display   = 'block';
   document.getElementById('atm-section').style.display   = 'block';
   document.getElementById('drift-section').style.display = 'block';
+  _hasResults = true;
+  setResultsStale(false);
 }
 
 // ─────────────────────────────────────────────
@@ -1602,7 +1643,8 @@ function renderResults(r, units) {
   const zone = sgZone(SgDisplay);
 
   // ── Header bar ──
-  const icon = zone.cls === 'red' ? '✗' : (zone.cls === 'orange' || zone.cls === 'yellow') ? '⚠' : '✓';
+  // ✗ change bullet or barrel · ⚠ think it over · ✓ fine (Acceptable included since v2.2.1)
+  const icon = zone.cls === 'red' ? '✗' : zone.cls === 'orange' ? '⚠' : '✓';
   hdr.className = 'results-header ' + zone.cls;
   hdr.textContent = icon + ' ' + zone.name + ' — Sg = ' + SgDisplay.toFixed(4) + '  (' + zone.range + ')'
     + (r.tumbling ? ' — the bullet tumbles; derived values are not shown' : '');
@@ -1815,6 +1857,22 @@ function updateAtmMap() {
   function dispToC(t)    { return usingF    ? (t - 32) / 1.8 : t; }
   function dispToHpa(p)  { return usingInHg ? p * 33.8639    : p; }
 
+  // Range check (v2.2.1): an empty field read as 0 and a reversed range gave a broken map.
+  // On an invalid range the previous map stays and a message explains why.
+  const atmErr = document.getElementById('atm-err');
+  const showAtmErr = msg => { if (atmErr) { atmErr.textContent = msg; atmErr.style.display = msg ? 'block' : 'none'; } };
+  const tLo = dispToC(tMinD), tHi = dispToC(tMaxD), pLo = dispToHpa(pMinD), pHi = dispToHpa(pMaxD);
+  if (![tLo, tHi, pLo, pHi].every(isFinite) || !(tLo < tHi) || !(pLo < pHi)
+      || !(tLo > -100 && tHi < 100) || !(pLo >= 400 - PRESS_BOUND_SLACK_HPA && pHi <= 1100 + PRESS_BOUND_SLACK_HPA)) {
+    showAtmErr('Map range: enter temperatures between −100 and +100 °C (−148 to +212 °F) and pressures on site of 400–1100 hPa (11.81–32.48 inHg), each minimum below its maximum.');
+    return;
+  }
+  if (typeof Chart === 'undefined') {
+    showAtmErr('The map is unavailable because the chart library did not load. The other results are not affected.');
+    return;
+  }
+  showAtmErr('');
+
   // Update section label with correction note
   const atmLabel = document.querySelector('#atm-section .section-label');
   if (atmLabel) {
@@ -1833,7 +1891,7 @@ function updateAtmMap() {
     for (let ti = 0; ti < nT; ti++) {
       const t_c  = dispToC(tempsD[ti]);
       const p_hp = dispToHpa(pressD[pi]);
-      const r    = millerCalc(D_in, L_in, m_gr, twist_in, mv_fps, t_c, p_hp, bc_g1, bc_g7, btype, tip_in);
+      const r    = millerCalc(D_in, L_in, m_gr, twist_in, mv_fps, t_c, p_hp, bc_g1, bc_g7, btype, tip_in, true);
       const sgRaw = r.Sg;
       const sgPlot = (btype === '2') ? sgRaw * FB_SG_FACTOR : sgRaw;
       heatData.push({ x: tempsD[ti], y: pressD[pi], sg: sgPlot });
@@ -2004,10 +2062,11 @@ function drawIsoLine(ctx, xs, ys, ca, temps, press, heatData, nT, nP, level, col
     <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--border2);font-family:var(--mono);font-size:11px;color:var(--muted);line-height:1.9;">
       © 2026 Josef Ström Bartůněk · Companion to <a href="https://jsbartunek.github.io/josefs-external-ballistics/" target="_blank" style="color:var(--accent2);text-decoration:none;">Josef's External Ballistics Calculator</a> · Open source · GitHub Pages<br>
       Drag tables (G1, G7): <a href="https://github.com/gehtsoft-usa/BallisticCalculator1" target="_blank" style="color:var(--accent2);text-decoration:none">Gehtsoft BallisticCalculator</a>, LGPL-2.1.<br>
-      <span style="margin-top:4px;display:inline-block">v2.2 · Oct 14, 2026 — pressure reference (sea level or on site) and elevation; pinnable tooltips.</span>
+      <span style="margin-top:4px;display:inline-block">v2.2.1 · Oct 16, 2026 — results marked when they no longer match the input; strict number checks; ✓ for Acceptable.</span>
       <details style="display:inline-block;margin-left:6px;cursor:pointer">
         <summary style="display:inline;color:var(--accent2);text-decoration:none;list-style:none">Changelog ▾</summary>
         <div style="margin-top:6px;padding:8px 12px;background:var(--bg);border-left:2px solid var(--border);line-height:1.7">
+          <b>v2.2.1</b> (Oct 16, 2026) — <b>Results that no longer match the input</b> are dimmed and marked when a calculation stops on an input error (they stayed on screen looking valid). <b>Number checks</b>: a field must contain only a number — text such as “12abc” was read as 12 and an empty or invalid field as 0; on leaving a field, invalid text was replaced by 0 and an empty or invalid pressure by 1013 hPa, which bypassed the required-pressure check (also wrong in <i>On site</i> mode at elevation). Invalid text now stays as typed and the check names the field; empty polymer tip and BC G7 still mean none. Switching a unit with an empty field no longer writes 0 into it. <b>Atmospheric map</b>: the temperature and pressure ranges are checked (−100 to +100 °C, 400–1100 hPa on site, minimum below maximum); an invalid range keeps the previous map with a message. The map computes only S<sub>g</sub> for its 600 points instead of every result including the transonic and flight-time integrations, so it redraws much faster (also on theme change). <b>Acceptable</b> (1.3 ≤ S<sub>g</sub> &lt; 1.5) now shows ✓ instead of ⚠: the bullet flies stably and the effective BC already accounts for the small BC loss; ⚠ is kept for Marginal. The theme switch can be used with the keyboard. If the chart library cannot load, the map says so and the other results are shown.<br>
           <b>v2.2</b> (Oct 14, 2026) — <b>Pressure reference and elevation.</b> Weather apps and reports almost always give pressure reduced to sea level, also for your own town; with <i>Sea level</i> the calculator converts the value to the actual pressure on site from the entered elevation and temperature (weather-service reduction, T₀ = T + L·h). <i>On site</i> uses the value as entered. The default is sea level at 0 m, which gives exactly the same results as before. The converted pressure on site is shown under the inputs, and the atmospheric map's pressure axis is the pressure on site. New input checks: pressure 850–1100 hPa at sea level, 400–1100 hPa on site; elevation −500 to 6000 m (an empty field is rejected). Sg ≥ 2.0 (“very stable”) now shows ✓ instead of ⚠. <b>Tooltips</b>: a click or tap on “?” pins the tip, so it stays open while you scroll; long tips scroll inside; close with another click on “?”, a click or tap outside, or Escape.<br>
           <b>v2.1.1</b> (Oct 12, 2026) — Input checks: a polymer tip must be shorter than the bullet (it was silently ignored), temperature between −100 and +100 °C and a positive pressure are required (an empty field was read as 0, and 0 hPa gave an infinite Sg). The twist formulas in the formula section now show the Courtney–Miller terms lc_total and lc_metal, as the calculation already used them. Grams to grains with the exact factor 15.4323584 (was 15.4324; no visible effect). Attribution for the drag tables (Gehtsoft BallisticCalculator, LGPL-2.1) added.<br>
           <b>v2.1</b> (Oct 11, 2026) — <b>Atmospheric correction is now linear in air density</b>, as in Miller's rule (previously the square root, chosen from comparisons made only at standard conditions). Sg is lower in cold air (−20 °C: about −6 %) and higher at altitude (850 hPa: about +9 %); unchanged at standard conditions. Verified against Berger and QuickTARGET at −20 °C. <b>Flat-base correction</b> applied in the correct domain: twist × 1.15, i.e. Sg × 1.32 (was Sg × 1.15). <b>G1→G7 factor</b> 1.98, the weighted mean of the data (was 1.95). <b>Five stability zones</b>: below 1.0 unstable (tumbles; derived values no longer shown), 1.0–1.3 marginal, 1.3–1.5 acceptable, 1.5–2.0 stable, above 2.0 very stable (previously everything below 1.3 was labelled unstable). Subsonic velocity floor (1120 fps) in Miller's velocity factor. Spin drift time of flight now uses the effective (stability-degraded) BC. G7 drag table reduced to the published 84 points (no numerical effect). Texts and references corrected.<br>
@@ -2032,29 +2091,18 @@ document.getElementById('about-modal').addEventListener('click', function(e) {
 // Show/hide flat-base note based on bullet type selection
 // Input clamping on blur
 document.addEventListener('DOMContentLoaded', function() {
-  // Strictly positive (≥ 0)
+  // Non-negative inputs: a negative number becomes 0 on blur. Invalid or empty text is left as
+  // typed (v2.2.1) so the input check can point to it — it was replaced by 0, and an empty or
+  // invalid pressure by 1013 hPa, which also bypassed the required-pressure check.
   var positiveIds = ['caliber','bullet-len','tip-len','bullet-wt','bc-g1','bc-g7','twist','mv','press'];
   positiveIds.forEach(function(id) {
     var el = document.getElementById(id);
     if (!el) return;
     el.addEventListener('blur', function() {
-      var v = parseFloat(this.value.replace(',','.'));
-      if (isNaN(v) || v < 0) this.value = 0;
+      var v = parseNum(this.value);
+      if (!isNaN(v) && v < 0) this.value = 0;
     });
   });
-
-  // Pressure: invalid/empty falls back to standard atmosphere in the
-  // currently selected unit (1013 hPa/mbar, 29.92 inHg).
-  var pressEl = document.getElementById('press');
-  if (pressEl) {
-    pressEl.addEventListener('blur', function() {
-      var v = parseFloat(this.value.replace(',','.'));
-      if (isNaN(v) || v <= 0) {
-        var u = document.getElementById('press-unit').value;
-        this.value = (u === 'inHg') ? 29.92 : 1013;
-      }
-    });
-  }
 });
 
 function updateFlatbaseNote() {

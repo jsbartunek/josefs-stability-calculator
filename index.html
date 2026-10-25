@@ -834,7 +834,7 @@ Humidity is assumed to be 0% (dry air, ICAO standard) — see <a href="#fn7" cla
           Elevation
           <button class="tip-btn">?<div class="tip-box"><b>Elevation</b><br>
 Elevation of the shooting site above sea level. Used only with a sea-level pressure, to convert it to the actual pressure on site:<br>
-<code>P = P₀ · (1 − L·h/T₀)^n</code>, T₀ = T + L·h, L = 0.0065 K/m, n = 5.2557<br><br>
+<code>P = P₀ · (1 − L·h/T₀)^n</code>, T₀ = T + L·h, L = 0.0065 K/m, n = 5.2559<br><br>
 Allowed: −500 to 6000 m (−1640 to 19 685 ft). Find it in a map app or your phone's compass app.</div></button>
         </div>
         <input type="text" inputmode="text" id="elev" value="0" step="10">
@@ -950,7 +950,7 @@ Allowed: −500 to 6000 m (−1640 to 19 685 ft). Find it in a map app or your p
       <div class="f-row"><span class="f-name">Sg (Courtney <a href="#fn1" class="fn-link">[1]</a>):</span><span class="f-eq">Sg₀ = 30·m / (t²·D³·lc_total·(1+lc_metal²)) &nbsp;[lc_metal = (L−tip)/D]</span></div>
       <div class="f-row"><span class="f-name">Velocity factor:</span><span class="f-eq">fv = (max(v, 1120) / 2800)^(1/3)  &nbsp;[v in fps]</span></div>
       <div class="f-row"><span class="f-name">Atm. correction *:</span><span class="f-eq">f_atm = (760/P_mmHg) · (T_K/288.15) &nbsp;[P = actual pressure on site]</span></div>
-      <div class="f-row"><span class="f-name">Pressure on site:</span><span class="f-eq">P = P₀ · (1 − L·h/T₀)^n, T₀ = T + L·h, L = 0.0065 K/m, n = 5.2557 &nbsp;[sea-level value P₀; on site: P as entered]</span></div>
+      <div class="f-row"><span class="f-name">Pressure on site:</span><span class="f-eq">P = P₀ · (1 − L·h/T₀)^n, T₀ = T + L·h, L = 0.0065 K/m, n = 5.2559 &nbsp;[sea-level value P₀; on site: P as entered]</span></div>
       <div class="f-row"><span class="f-name">Sg (corrected):</span><span class="f-eq">Sg = Sg₀ · fv · f_atm</span></div>
       <div class="f-row"><span class="f-name">Stable twist:</span><span class="f-eq">T_opt = D · √( 30·m·fv·f_atm / (1.5·D³·lc_total·(1+lc_metal²)) )  &nbsp;[Sg = 1.5, displayed floor to 0.01"]</span></div>
       <div class="f-row"><span class="f-name">Minimum twist:</span><span class="f-eq">T_min = D · √( 30·m·fv·f_atm / (1.3·D³·lc_total·(1+lc_metal²)) )  &nbsp;[Sg = 1.3, displayed floor to 0.01"]</span></div>
@@ -1101,11 +1101,23 @@ function toggleTheme() {
 // ─────────────────────────────────────────────
 //  UNIT CONVERSIONS
 // ─────────────────────────────────────────────
+// Exact unit conversions, written as their defining values (v2.3)
+const GR_PER_G  = 1 / 0.06479891;                     // 1 gr = 0.06479891 g → 15.43235835… gr/g
+const FT_PER_M  = 1 / 0.3048;                         // 3.2808398950… ft/m
+const INHG_HPA  = 0.0254 * 13595.1 * 9.80665 / 100;   // 1 inHg (Hg 13595.1 kg/m³ at 0 °C) = 33.8638864… hPa
+const BC_TO_SI  = 0.45359237 / (0.0254 * 0.0254);     // lb/in² → kg/m² = 703.0695796…
+// Air: the coherent ICAO Doc 7488 / ISO 2533 set (gives 1.2250 kg/m³ at 15 °C, 1013.25 hPa).
+// Do not mix in the SI 2019 gas constant.
+const R_STAR    = 8.31432;      // J/(mol·K), ICAO Doc 7488 / ISO 2533
+const M_DRY     = 0.0289644;    // kg/mol, dry air, ICAO Doc 7488 / ISO 2533
+const RHO_STD   = 1.225;        // kg/m³, ICAO tabulated value (p₀·M_d/(R*·T₀) = 1.2249992)
+const C0_MS     = Math.sqrt((3.5 / 2.5) * R_STAR * 273.15 / M_DRY);   // dry air at 0 °C, γ = 1.4: 331.3185… m/s
+
 function toInch(val, unit)    { return unit==='mm' ? val/25.4 : val; }
-function toGr(val, unit)      { return unit==='g'  ? val*15.4323584 : val; }
-function toFps(val, unit)     { return unit==='ms' ? val*3.28084 : val; }
+function toGr(val, unit)      { return unit==='g'  ? val*GR_PER_G : val; }
+function toFps(val, unit)     { return unit==='ms' ? val*FT_PER_M : val; }
 function toCelsius(val, unit) { return unit==='F'  ? (val-32)/1.8 : val; }
-function toHpa(val, unit)     { return unit==='inHg' ? val*33.8639 : val; }
+function toHpa(val, unit)     { return unit==='inHg' ? val*INHG_HPA : val; }
 
 // ─────────────────────────────────────────────
 //  G1→G7 CONVERSION FACTORS
@@ -1259,10 +1271,10 @@ function millerCalc(D_in, L_in, m_gr, twist_in, mv_fps, T_C, P_hPa, bc_g1, bc_g7
   function calcTransonic(v0_ms, bc_val, isG7, T_C, P_hPa) {
     const DRAG_COEFF = Math.PI / 8;  // Siacci/Ingalls normalization, matches Gehtsoft G1 table
     const T_K = T_C + 273.15;
-    const rho = 1.225 * (P_hPa / 1013.25) * (288.15 / T_K);
-    const vs = 331.3 * Math.sqrt(T_K / 273.15);
+    const rho = RHO_STD * (P_hPa / 1013.25) * (288.15 / T_K);
+    const vs = C0_MS * Math.sqrt(T_K / 273.15);
     const v_thresh = 1.2 * vs;  // Mach 1.2 — onset of transonic region
-    const BC_SI = bc_val * 703.07;
+    const BC_SI = bc_val * BC_TO_SI;
     const dt = 0.001;
     let v = v0_ms, x = 0, t = 0;
     while (v > v_thresh && x < 5000 && t < 10) {
@@ -1281,9 +1293,9 @@ function millerCalc(D_in, L_in, m_gr, twist_in, mv_fps, T_C, P_hPa, bc_g1, bc_g7
   function calcTofTable(v0_ms, bc_val, isG7, T_C, P_hPa, dists) {
     const DRAG_COEFF = Math.PI / 8;
     const T_K = T_C + 273.15;
-    const rho = 1.225 * (P_hPa / 1013.25) * (288.15 / T_K);
-    const vs  = 331.3 * Math.sqrt(T_K / 273.15);
-    const BC_SI = bc_val * 703.07;
+    const rho = RHO_STD * (P_hPa / 1013.25) * (288.15 / T_K);
+    const vs  = C0_MS * Math.sqrt(T_K / 273.15);
+    const BC_SI = bc_val * BC_TO_SI;
     const dt = 0.0005;
     const out = dists.map(() => NaN);
     let v = v0_ms, x = 0, t = 0, k = 0;
@@ -1379,12 +1391,12 @@ function convLength(val, from, to) {
   return to === 'mm' ? inch * 25.4 : inch;
 }
 function convWeight(val, from, to) {
-  var gr = from === 'g' ? val * 15.4323584 : val;
-  return to === 'g' ? gr / 15.4323584 : gr;
+  var gr = from === 'g' ? val * GR_PER_G : val;
+  return to === 'g' ? gr / GR_PER_G : gr;
 }
 function convVelocity(val, from, to) {
-  var fps = from === 'ms' ? val * 3.28084 : val;
-  return to === 'ms' ? fps / 3.28084 : fps;
+  var fps = from === 'ms' ? val * FT_PER_M : val;
+  return to === 'ms' ? fps / FT_PER_M : fps;
 }
 function convTemp(val, from, to) {
   var c = from === 'F' ? (val - 32) / 1.8 : val;
@@ -1396,8 +1408,8 @@ function convElev(val, from, to) {
 }
 function convPress(val, from, to) {
   // mbar and hPa are numerically identical (1 mbar = 1 hPa)
-  var hpa = from === 'inHg' ? val * 33.8639 : val;
-  return to === 'inHg' ? hpa / 33.8639 : hpa;
+  var hpa = from === 'inHg' ? val * INHG_HPA : val;
+  return to === 'inHg' ? hpa / INHG_HPA : hpa;
 }
 
 // Decimal steps per unit for nice rounding
@@ -1485,10 +1497,10 @@ document.addEventListener('DOMContentLoaded', function() {
 // ─────────────────────────────────────────────
 // A sea-level pressure (as from weather apps) is converted to the actual pressure on site
 // with the elevation h and the entered temperature T (weather-service reduction,
-// T₀ = T + L·h): P = P₀ · (1 − L·h/T₀)^n, n = g·M_d/(R·L) = 5.255715.
+// T₀ = T + L·h): P = P₀ · (1 − L·h/T₀)^n, n = g·M_d/(R*·L) = 5.255876.
 // At h = 0 the factor is exactly 1. A pressure on site is used as entered.
 const LAPSE_K_PER_M = 0.0065;
-const BARO_EXP      = 9.80665 * 0.028964 / (8.31446 * LAPSE_K_PER_M);
+const BARO_EXP      = 9.80665 * M_DRY / (R_STAR * LAPSE_K_PER_M);
 const PRESS_BOUNDS_HPA = { sea: [850, 1100], station: [400, 1100] };   // value as entered
 const PRESS_BOUND_SLACK_HPA = 0.1;   // accepts the rounded inHg bounds shown (25.10, 11.81 inHg)
 const ELEV_MIN_M = -500, ELEV_MAX_M = 6000;
@@ -1518,7 +1530,7 @@ function applyPressSource() {
   const P    = toHpa(parseNum(document.getElementById('press').value), unit);
   if (src === 'sea' && elev_m !== 0 && isFinite(T_C) && isFinite(P) && elev_m >= ELEV_MIN_M && elev_m <= ELEV_MAX_M) {
     const site = toSitePressure(P, T_C, src, elev_m);
-    hint.textContent = '→ on site: ' + (unit === 'inHg' ? (site / 33.8639).toFixed(2) : site.toFixed(1)) + ' ' + unit;
+    hint.textContent = '→ on site: ' + (unit === 'inHg' ? (site / INHG_HPA).toFixed(2) : site.toFixed(1)) + ' ' + unit;
   } else {
     hint.textContent = '';
   }
@@ -1851,11 +1863,11 @@ function updateAtmMap() {
   const T_C_star = T_C;
   const P_hPa_star = P_hPa;
   const starT = usingF ? T_C_star * 1.8 + 32 : T_C_star;
-  const starP = usingInHg ? P_hPa_star / 33.8639 : P_hPa_star;
+  const starP = usingInHg ? P_hPa_star / INHG_HPA : P_hPa_star;
 
   // Convert range to internal units (°C, hPa) for millerCalc
   function dispToC(t)    { return usingF    ? (t - 32) / 1.8 : t; }
-  function dispToHpa(p)  { return usingInHg ? p * 33.8639    : p; }
+  function dispToHpa(p)  { return usingInHg ? p * INHG_HPA    : p; }
 
   // Range check (v2.2.1): an empty field read as 0 and a reversed range gave a broken map.
   // On an invalid range the previous map stays and a message explains why.
@@ -2062,10 +2074,11 @@ function drawIsoLine(ctx, xs, ys, ca, temps, press, heatData, nT, nP, level, col
     <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--border2);font-family:var(--mono);font-size:11px;color:var(--muted);line-height:1.9;">
       © 2026 Josef Ström Bartůněk · Companion to <a href="https://jsbartunek.github.io/josefs-external-ballistics/" target="_blank" style="color:var(--accent2);text-decoration:none;">Josef's External Ballistics Calculator</a> · Open source · GitHub Pages<br>
       Drag tables (G1, G7): <a href="https://github.com/gehtsoft-usa/BallisticCalculator1" target="_blank" style="color:var(--accent2);text-decoration:none">Gehtsoft BallisticCalculator</a>, LGPL-2.1.<br>
-      <span style="margin-top:4px;display:inline-block">v2.2.1 · Oct 16, 2026 — results marked when they no longer match the input; strict number checks; ✓ for Acceptable.</span>
+      <span style="margin-top:4px;display:inline-block">v2.3 · Oct 25, 2026 — exact physical constants and unit conversions.</span>
       <details style="display:inline-block;margin-left:6px;cursor:pointer">
         <summary style="display:inline;color:var(--accent2);text-decoration:none;list-style:none">Changelog ▾</summary>
         <div style="margin-top:6px;padding:8px 12px;background:var(--bg);border-left:2px solid var(--border);line-height:1.7">
+          <b>v2.3</b> (Oct 25, 2026) — <b>Exact constants.</b> The speed of sound at 0 °C used for the transonic distance and the flight times is derived from the constants of the ICAO standard atmosphere (ISO 2533), 331.3185 m/s (was the rounded 331.3). The sea-level pressure reduction uses the same set, R* = 8.31432 J/(mol·K) and M<sub>d</sub> = 28.9644 g/mol (was 8.31446 and 28.964), so its exponent becomes 5.2559 (was 5.2557). The BC conversion (703.0696, was 703.07), grams to grains (1/0.06479891 = 15.43235835…; the factor 15.4323584 of v2.1.1 was rounded in the ninth significant digit), m/s to ft/s (1/0.3048, was 3.28084) and inHg (33.86389 hPa, was 33.8639) are computed from their defining values. S<sub>g</sub> is unchanged; the transonic distance changes by at most about 0.4 m and the flight times by microseconds.<br>
           <b>v2.2.1</b> (Oct 16, 2026) — <b>Results that no longer match the input</b> are dimmed and marked when a calculation stops on an input error (they stayed on screen looking valid). <b>Number checks</b>: a field must contain only a number — text such as “12abc” was read as 12 and an empty or invalid field as 0; on leaving a field, invalid text was replaced by 0 and an empty or invalid pressure by 1013 hPa, which bypassed the required-pressure check (also wrong in <i>On site</i> mode at elevation). Invalid text now stays as typed and the check names the field; empty polymer tip and BC G7 still mean none. Switching a unit with an empty field no longer writes 0 into it. <b>Atmospheric map</b>: the temperature and pressure ranges are checked (−100 to +100 °C, 400–1100 hPa on site, minimum below maximum); an invalid range keeps the previous map with a message. The map computes only S<sub>g</sub> for its 600 points instead of every result including the transonic and flight-time integrations, so it redraws much faster (also on theme change). <b>Acceptable</b> (1.3 ≤ S<sub>g</sub> &lt; 1.5) now shows ✓ instead of ⚠: the bullet flies stably and the effective BC already accounts for the small BC loss; ⚠ is kept for Marginal. The theme switch can be used with the keyboard. If the chart library cannot load, the map says so and the other results are shown.<br>
           <b>v2.2</b> (Oct 14, 2026) — <b>Pressure reference and elevation.</b> Weather apps and reports almost always give pressure reduced to sea level, also for your own town; with <i>Sea level</i> the calculator converts the value to the actual pressure on site from the entered elevation and temperature (weather-service reduction, T₀ = T + L·h). <i>On site</i> uses the value as entered. The default is sea level at 0 m, which gives exactly the same results as before. The converted pressure on site is shown under the inputs, and the atmospheric map's pressure axis is the pressure on site. New input checks: pressure 850–1100 hPa at sea level, 400–1100 hPa on site; elevation −500 to 6000 m (an empty field is rejected). Sg ≥ 2.0 (“very stable”) now shows ✓ instead of ⚠. <b>Tooltips</b>: a click or tap on “?” pins the tip, so it stays open while you scroll; long tips scroll inside; close with another click on “?”, a click or tap outside, or Escape.<br>
           <b>v2.1.1</b> (Oct 12, 2026) — Input checks: a polymer tip must be shorter than the bullet (it was silently ignored), temperature between −100 and +100 °C and a positive pressure are required (an empty field was read as 0, and 0 hPa gave an infinite Sg). The twist formulas in the formula section now show the Courtney–Miller terms lc_total and lc_metal, as the calculation already used them. Grams to grains with the exact factor 15.4323584 (was 15.4324; no visible effect). Attribution for the drag tables (Gehtsoft BallisticCalculator, LGPL-2.1) added.<br>

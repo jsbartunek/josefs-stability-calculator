@@ -786,7 +786,7 @@ Higher velocity increases Sg. Reference velocity is 2800 fps.</div></button>
           <button class="tip-btn">?<div class="tip-box"><b>Temperature</b><br>
 Ambient air temperature at the shooting location.<br>
 Part of atmospheric correction:<br>
-<code>f_atm = (760/P) × (T_K / 288.15)</code><br>
+<code>f_atm = (1013.25/P) × (T_K / 288.15)</code>  [P in hPa]<br>
 Higher temperature → lower air density → higher Sg.</div></button>
         </div>
         <input type="text" inputmode="text" id="temp" value="15" step="1">
@@ -802,7 +802,7 @@ Higher temperature → lower air density → higher Sg.</div></button>
           <button class="tip-btn">?<div class="tip-box"><b>Atmospheric Pressure</b><br>
 Air pressure as given by the selected <i>pressure reference</i> below.<br>
 Part of atmospheric correction, with P = actual pressure on site:<br>
-<code>f_atm = (760/P_mmHg) × (T_K / 288.15)</code><br>
+<code>f_atm = (1013.25/P) × (T_K / 288.15)</code>  [P in hPa]<br>
 Lower pressure (high altitude) → lower air density → higher Sg.<br><br>
 Allowed: 850–1100 hPa (25.10–32.48 inHg) at sea level, 400–1100 hPa (11.81–32.48 inHg) on site.<br><br>
 Humidity is assumed to be 0% (dry air, ICAO standard) — see <a href="#fn7" class="fn-link">[7]</a> below.</div></button>
@@ -949,7 +949,7 @@ Allowed: −500 to 6000 m (−1640 to 19 685 ft). Find it in a map app or your p
       <div class="f-row"><span class="f-name">Sg (standard):</span><span class="f-eq">Sg₀ = 30·m / (t²·D³·lc·(1+lc²))</span></div>
       <div class="f-row"><span class="f-name">Sg (Courtney <a href="#fn1" class="fn-link">[1]</a>):</span><span class="f-eq">Sg₀ = 30·m / (t²·D³·lc_total·(1+lc_metal²)) &nbsp;[lc_metal = (L−tip)/D]</span></div>
       <div class="f-row"><span class="f-name">Velocity factor:</span><span class="f-eq">fv = (max(v, 1120) / 2800)^(1/3)  &nbsp;[v in fps]</span></div>
-      <div class="f-row"><span class="f-name">Atm. correction *:</span><span class="f-eq">f_atm = (760/P_mmHg) · (T_K/288.15) &nbsp;[P = actual pressure on site]</span></div>
+      <div class="f-row"><span class="f-name">Atm. correction *:</span><span class="f-eq">f_atm = (1013.25/P) · (T_K/288.15) &nbsp;[P = actual pressure on site, hPa; the density ratio to ICAO dry air]</span></div>
       <div class="f-row"><span class="f-name">Pressure on site:</span><span class="f-eq">P = P₀ · (1 − L·h/T₀)^n, T₀ = T + L·h, L = 0.0065 K/m, n = 5.2559 &nbsp;[sea-level value P₀; on site: P as entered]</span></div>
       <div class="f-row"><span class="f-name">Sg (corrected):</span><span class="f-eq">Sg = Sg₀ · fv · f_atm</span></div>
       <div class="f-row"><span class="f-name">Stable twist:</span><span class="f-eq">T_opt = D · √( 30·m·fv·f_atm / (1.5·D³·lc_total·(1+lc_metal²)) )  &nbsp;[Sg = 1.5, displayed floor to 0.01"]</span></div>
@@ -960,7 +960,7 @@ Allowed: −500 to 6000 m (−1640 to 19 685 ft). Find it in a map app or your p
       <div class="f-row"><span class="f-name">Time of flight:</span><span class="f-eq">point-mass integration, same drag model as transonic distance; current temperature and pressure</span></div>
       <div class="f-row"><span class="f-name">Sg (flat-base <a href="#fn3" class="fn-link">[3]</a>):</span><span class="f-eq">Sg_corrected = Sg × 1.15² ≈ Sg × 1.32  &nbsp;[twist × 1.15]</span></div>
       <div class="f-row"><span class="f-name">Polymer tip <a href="#fn1" class="fn-link">[1]</a>:</span><span class="f-eq">Sg may be underestimated — use polymer tip field to correct</span></div>
-      <div class="f-row"><span class="f-name">Transonic dist. <a href="#fn6" class="fn-link">[6]</a>:</span><span class="f-eq">a = (π/8)·ρv²C<sub>d</sub>(M) / BC<sub>SI</sub>  &nbsp;[Siacci/Ingalls]</span></div>
+      <div class="f-row"><span class="f-name">Transonic dist. <a href="#fn6" class="fn-link">[6]</a>:</span><span class="f-eq">x = BC<sub>SI</sub> / ((π/8)·ρ) · ∫ dM / (M·C<sub>d</sub>(M)) from Mach 1.2 to M₀ &nbsp;[drag only, Siacci/Ingalls]</span></div>
     </div>
     <div class="refs">
       <strong style="color:var(--text);">References:</strong><br>
@@ -992,7 +992,7 @@ Allowed: −500 to 6000 m (−1640 to 19 685 ft). Find it in a map app or your p
       <br><br>
       <span id="fn5" style="font-size:12px;">[5] <strong>Very stable (Sg ≥ 2.0):</strong> Whether high Sg causes practical problems is debated. Lapua and traditional sources recommend keeping Sg below 2.0, citing increased drag from nose-up flight and sensitivity to bullet imperfections. Berger/Litz counter that Doppler radar data shows higher Sg actually reduces drag, especially in the transonic region — the nose-up myth originates from high-angle artillery fire, not small arms ballistics. In practice, Sg 1.4–2.0 is the broadly agreed optimal window. Values above 2.0 are generally still accurate but represent an unnecessarily fast twist for the bullet used.</span>
       <br><br>
-      <span id="fn6" style="font-size:12px;">[6] <strong>Transonic distance:</strong> Calculated using a point-mass drag model with Gehtsoft/BRL C<sub>d</sub>(M) tables — G7 (84 points) or G1 (79 points) — and π/8 (Siacci/Ingalls) normalization, with no empirical correction factors. The model integrates velocity loss in 1 ms steps using actual atmospheric conditions. The G7 model is used whenever a G7 BC is available: either entered directly or, for pointed boat-tail bullets, estimated from G1 (BC<sub>G1</sub>/1.98, see <a href="#fn2" class="fn-link">[2]</a>); the result is then marked “G7 est.”. The G1 model is used only for flat-base and round-nose bullets without an entered G7 BC. The effective (stability-corrected) BC is used, so marginal stability (S<sub>g</sub> &lt; 1.5) also shortens the transonic distance. The transonic distance is the distance to Mach 1.2 (~408 m/s at ISA) — the onset of the transonic region. It is not shown when S<sub>g</sub> &lt; 1.0. Miller's formula assumes the aerodynamic pitching moment scales predictably with velocity, but this assumption breaks down as drag rises rapidly and non-linearly through the transonic region. While Miller produces numerical output down to Mach 1.0 and below, its predictive value degrades progressively from Mach ≈ 1.2. Beyond this range actual stability depends on dynamic stability (S<sub>d</sub>) — factors not modelled here.</span>
+      <span id="fn6" style="font-size:12px;">[6] <strong>Transonic distance:</strong> Calculated using a point-mass drag model with Gehtsoft/BRL C<sub>d</sub>(M) tables — G7 (84 points) or G1 (79 points) — and π/8 (Siacci/Ingalls) normalization, with no empirical correction factors. The drag integral is evaluated exactly (closed form over the C<sub>d</sub>(M) table, no step loop and no distance limit) in the actual dry air. The G7 model is used whenever a G7 BC is available: either entered directly or, for pointed boat-tail bullets, estimated from G1 (BC<sub>G1</sub>/1.98, see <a href="#fn2" class="fn-link">[2]</a>); the result is then marked “G7 est.”. The G1 model is used only for flat-base and round-nose bullets without an entered G7 BC. The effective (stability-corrected) BC is used, so marginal stability (S<sub>g</sub> &lt; 1.5) also shortens the transonic distance. The transonic distance is the distance to Mach 1.2 (~408 m/s at ISA) — the onset of the transonic region. It is not shown when S<sub>g</sub> &lt; 1.0. Miller's formula assumes the aerodynamic pitching moment scales predictably with velocity, but this assumption breaks down as drag rises rapidly and non-linearly through the transonic region. While Miller produces numerical output down to Mach 1.0 and below, its predictive value degrades progressively from Mach ≈ 1.2. Beyond this range actual stability depends on dynamic stability (S<sub>d</sub>) — factors not modelled here.</span>
       <br><br>
       <span id="fn7" style="font-size:12px;">[7] <strong>Atmospheric correction and humidity:</strong> S<sub>g</sub> is inversely proportional to air density, because the aerodynamic overturning moment scales linearly with density. The correction is therefore linear in the density ratio, <code>f_atm = (P_std/P) · (T/T_std)</code>, relative to the ICAO standard atmosphere (15 °C, 1013.25 hPa, dry air) — the form used in Miller's original rule (2005) and in Courtney &amp; Miller (2012). Versions up to v2.0.2 applied the square root of this factor, in the belief that it agreed better with JBM and Berger; those comparisons had been made only near standard conditions, where both forms give identical results. A test at −20 °C showed that Berger's Twist Rate Calculator and QuickTARGET both use the linear form (a .308 165 gr bullet in a 1:12″ twist drops from S<sub>g</sub> 1.38 to 1.21). The square-root form had overstated S<sub>g</sub> in cold air (by about 7 % at −20 °C and 9 % at −30 °C) and understated it at low pressure (by about 8 % at 850 hPa, roughly 1500 m altitude, and 17 % at 700 hPa); at standard conditions, results are unchanged. Humidity is not included: the standard atmosphere is defined for dry air, and 0 → 100 % RH at 15 °C lowers density by about 0.6 %, raising S<sub>g</sub> by about 0.6 % (≈ 0.01) — below the precision of the inputs. For trajectory-level humidity handling (Tetens saturation vapour pressure), see the companion <a href="https://jsbartunek.github.io/josefs-external-ballistics/" target="_blank" style="color:var(--accent2);">External Ballistics</a> calculator.</span>
     </div>
@@ -1110,8 +1110,9 @@ const BC_TO_SI  = 0.45359237 / (0.0254 * 0.0254);     // lb/in² → kg/m² = 70
 // Do not mix in the SI 2019 gas constant.
 const R_STAR    = 8.31432;      // J/(mol·K), ICAO Doc 7488 / ISO 2533
 const M_DRY     = 0.0289644;    // kg/mol, dry air, ICAO Doc 7488 / ISO 2533
-const RHO_STD   = 1.225;        // kg/m³, ICAO tabulated value (p₀·M_d/(R*·T₀) = 1.2249992)
 const C0_MS     = Math.sqrt((3.5 / 2.5) * R_STAR * 273.15 / M_DRY);   // dry air at 0 °C, γ = 1.4: 331.3185… m/s
+const M_PER_YD  = 0.9144;                             // 1 yd = 0.9144 m (exact)
+const MM_PER_M_PER_MOA = 1000 * Math.PI / 10800;      // 1 MOA = π/10800 rad: mm per metre of range (small angle)
 
 function toInch(val, unit)    { return unit==='mm' ? val/25.4 : val; }
 function toGr(val, unit)      { return unit==='g'  ? val*GR_PER_G : val; }
@@ -1167,9 +1168,10 @@ function millerCalc(D_in, L_in, m_gr, twist_in, mv_fps, T_C, P_hPa, bc_g1, bc_g7
   const fv    = Math.pow(Math.max(mv_fps_val, FV_FLOOR_FPS) / 2800, 1/3);
 
   const T_K   = T_C + 273.15;
-  const P_mmHg = P_hPa * 0.750062;
-  // Linear density ratio vs ICAO dry air (Miller 2005; Courtney & Miller 2012) — see [7]
-  const f_atm = (760.0 / P_mmHg) * (T_K / 288.15);
+  // Linear density ratio vs ICAO dry air (Miller 2005; Courtney & Miller 2012), see [7].
+  // Miller's 760 mmHg is the standard atmosphere, 1013.25 hPa exactly (v2.4: no mmHg conversion;
+  // 760 mmHg with the exact mmHg is 1013.250144 hPa).
+  const f_atm = (1013.25 / P_hPa) * (T_K / 288.15);
 
   const Sg = Sg_uncorr * fv * f_atm;
   // Flat-base bullets: the displayed (corrected) Sg = Sg × FB_SG_FACTOR [3] is also the one that
@@ -1268,24 +1270,49 @@ function millerCalc(D_in, L_in, m_gr, twist_in, mv_fps, T_C, P_hPa, bc_g1, bc_g7
     return ys[ys.length-1];
   }
 
+  // Dry air from the coherent ICAO set (v2.4; was the tabulated 1.225 kg/m³ scaled by P and T)
+  function dryRho(T_C, P_hPa) {
+    return P_hPa * 100 * M_DRY / (R_STAR * (T_C + 273.15));
+  }
+
+  // ∫ dM / (M·Cd(M)) from M1 to M2 (M1 ≤ M2), Cd linear in Mach between the table nodes and
+  // constant outside them (as interpCd). Each piece Cd = a + b·M integrates exactly:
+  // (1/a)·[ln(M2/M1) − ln((a + b·M2)/(a + b·M1))], with the limits b → 0 and a → 0.
+  function machIntegral(M1, M2, isG7) {
+    const xs = isG7 ? G7_MACH : G1_MACH;
+    const ys = isG7 ? G7_CD : G1_CD;
+    function piece(a, b, lo, hi) {
+      if (Math.abs(b) * hi <= 1e-12 * Math.abs(a)) return Math.log(hi / lo) / a;
+      if (Math.abs(a) <= 1e-12 * Math.abs(b) * hi) return (1 / lo - 1 / hi) / b;
+      return (Math.log(hi / lo) - Math.log((a + b * hi) / (a + b * lo))) / a;
+    }
+    let sum = 0;
+    if (M1 < xs[0]) sum += piece(ys[0], 0, M1, Math.min(M2, xs[0]));
+    for (let j = 0; j < xs.length - 1; j++) {
+      const lo = Math.max(M1, xs[j]), hi = Math.min(M2, xs[j+1]);
+      if (hi <= lo) continue;
+      const b = (ys[j+1] - ys[j]) / (xs[j+1] - xs[j]);
+      sum += piece(ys[j] - b * xs[j], b, lo, hi);
+    }
+    const last = xs[xs.length-1];
+    if (M2 > last) sum += piece(ys[ys.length-1], 0, Math.max(M1, last), M2);
+    return sum;
+  }
+
+  // Distance to Mach 1.2, drag only, constant air (v2.4: closed form, no step loop, no cap).
+  // dv/dx = −C·v·Cd(v/c) with C = (π/8)·ρ/BC_SI, so x = (1/C)·∫ dM/(M·Cd(M)) from 1.2 to M0.
+  // 0 = transonic at the muzzle.
   function calcTransonic(v0_ms, bc_val, isG7, T_C, P_hPa) {
     const DRAG_COEFF = Math.PI / 8;  // Siacci/Ingalls normalization, matches Gehtsoft G1 table
     const T_K = T_C + 273.15;
-    const rho = RHO_STD * (P_hPa / 1013.25) * (288.15 / T_K);
+    const rho = dryRho(T_C, P_hPa);
     const vs = C0_MS * Math.sqrt(T_K / 273.15);
-    const v_thresh = 1.2 * vs;  // Mach 1.2 — onset of transonic region
     const BC_SI = bc_val * BC_TO_SI;
-    const dt = 0.001;
-    let v = v0_ms, x = 0, t = 0;
-    while (v > v_thresh && x < 5000 && t < 10) {
-      const M = v / vs;
-      const Cd = interpCd(M, isG7);
-      const a_drag = DRAG_COEFF * rho * v * v * Cd / BC_SI;
-      v -= a_drag * dt;
-      x += v * dt;
-      t += dt;
-    }
-    return x;
+    const M_THRESH = 1.2;           // Mach 1.2, onset of the transonic region
+    if (!(v0_ms > M_THRESH * vs)) return 0;
+    const M0 = v0_ms / vs;
+    if (!(M0 > M_THRESH)) return 0;   // rounding guard
+    return machIntegral(M_THRESH, M0, isG7) * BC_SI / (DRAG_COEFF * rho);
   }
 
   // Time of flight to each distance — point-mass integration with the same
@@ -1293,7 +1320,7 @@ function millerCalc(D_in, L_in, m_gr, twist_in, mv_fps, T_C, P_hPa, bc_g1, bc_g7
   function calcTofTable(v0_ms, bc_val, isG7, T_C, P_hPa, dists) {
     const DRAG_COEFF = Math.PI / 8;
     const T_K = T_C + 273.15;
-    const rho = RHO_STD * (P_hPa / 1013.25) * (288.15 / T_K);
+    const rho = dryRho(T_C, P_hPa);
     const vs  = C0_MS * Math.sqrt(T_K / 273.15);
     const BC_SI = bc_val * BC_TO_SI;
     const dt = 0.0005;
@@ -1332,7 +1359,7 @@ function millerCalc(D_in, L_in, m_gr, twist_in, mv_fps, T_C, P_hPa, bc_g1, bc_g7
   const use_g7  = bc_g7_eff !== null && bc_g7_eff > 0;
   const bc_tran = use_g7 ? (bc_g7_korr !== null ? bc_g7_korr : bc_g7_eff) : bc_eff;
   const transonic_m   = (tumbling || !(bc_tran > 0)) ? NaN : calcTransonic(v0_ms, bc_tran, use_g7, T_C, P_hPa);
-  const transonic_yd  = transonic_m * 1.09361;
+  const transonic_yd  = transonic_m / M_PER_YD;
   const transonic_src = use_g7 ? (g7_source === 'estimated' ? 'G7 est.' : 'G7') : 'G1';
 
   return { D, lc, lc_metal, courtney, t_cal, Sg_uncorr, fv, f_atm, Sg, Sg_eff, tumbling, bc_eff, bc_pct,
@@ -1671,8 +1698,6 @@ function renderResults(r, units) {
 
   const transonicStr  = r.tumbling
     ? '— (Sg < 1.0: bullet tumbles)'
-    : r.transonic_m >= 5000
-    ? '> 5000 m / > 5468 yd (' + r.transonic_src + ')'
     : r.transonic_m > 0
       ? '~' + Math.round(r.transonic_m) + ' m / ~' + Math.round(r.transonic_yd) + ' yd (' + r.transonic_src + ')'
       : 'Below transonic at muzzle';
@@ -1716,7 +1741,7 @@ function renderResults(r, units) {
     + '<i>d</i> = diameter (inches)<br>'
     + '<i>l</i> = length (calibers)<br>'
     + '<i>fv</i> = (max(v, 1120 fps)/2800)^(1/3)<br>'
-    + '<i>f_atm</i> = (760/P) × (T/288.15)<br><br>'
+    + '<i>f_atm</i> = (1013.25/P) × (T/288.15), P in hPa<br><br>'
     + (r.courtney
         ? '<span style="color:var(--accent);">Courtney–Miller (2012) active:</span> metal-only length used in the (1+l²) moment-of-inertia term — the light polymer tip is excluded from the mass-distribution term, while the full length is kept for the aerodynamic term.'
         : 'Polymer tip length = 0: standard Miller formula using full bullet length (conservative for polymer-tipped bullets). See [1] below.')
@@ -1787,7 +1812,7 @@ function renderResults(r, units) {
   grid.innerHTML = `
     ${ri('Sg (uncorrected)',       rv(r.Sg_uncorr.toFixed(4)), 'before velocity & atm. corr.')}
     ${ri('Velocity factor fv',     rv(r.fv.toFixed(4)), 'fv = (max(mv, 1120 fps) / 2800)^(1/3)')}
-    ${ri('Atm. correction f_atm', rv(r.f_atm.toFixed(4)), '(760/P_mmHg)·(T_K/288.15)')}
+    ${ri('Atm. correction f_atm', rv(r.f_atm.toFixed(4)), '(1013.25/P)·(T_K/288.15)')}
     ${ri('Twist rate (calibers)',  rv(r.t_cal.toFixed(4)+' cal/turn'), '')}
     ${ri('SD (sectional density)', rv(r.SD.toFixed(4)+' lb/in²'), 'm / (d² × 7000)')}
     ${ri('Length (calibers)',      rv(r.lc.toFixed(3)+' cal'), 'L / D')}
@@ -1819,9 +1844,9 @@ function renderDriftTable(drift, tumbling) {
     return;
   }
   tb.innerHTML = drift.map(d => {
-    const yd   = (d.dm * 1.09361).toFixed(0);
+    const yd   = (d.dm / M_PER_YD).toFixed(0);
     const reached = !isNaN(d.drift_inch);
-    const moa  = (d.dm > 0 && reached) ? (d.drift_inch / (d.dm*1.09361/100) / 1.0472).toFixed(2) : '—';
+    const moa  = (d.dm > 0 && reached) ? (d.drift_mm / (d.dm * MM_PER_M_PER_MOA)).toFixed(2) : '—';
     return '<tr>'
       + '<td>' + d.dm + '</td>'
       + '<td style="border-right:2px solid var(--border2);">' + (reached ? d.drift_mm.toFixed(1) : '—') + '</td>'
@@ -2074,10 +2099,11 @@ function drawIsoLine(ctx, xs, ys, ca, temps, press, heatData, nT, nP, level, col
     <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--border2);font-family:var(--mono);font-size:11px;color:var(--muted);line-height:1.9;">
       © 2026 Josef Ström Bartůněk · Companion to <a href="https://jsbartunek.github.io/josefs-external-ballistics/" target="_blank" style="color:var(--accent2);text-decoration:none;">Josef's External Ballistics Calculator</a> · Open source · GitHub Pages<br>
       Drag tables (G1, G7): <a href="https://github.com/gehtsoft-usa/BallisticCalculator1" target="_blank" style="color:var(--accent2);text-decoration:none">Gehtsoft BallisticCalculator</a>, LGPL-2.1.<br>
-      <span style="margin-top:4px;display:inline-block">v2.3 · Oct 25, 2026 — exact physical constants and unit conversions.</span>
+      <span style="margin-top:4px;display:inline-block">v2.4 · Oct 27, 2026 — exact transonic distance; Miller's air correction as a density ratio.</span>
       <details style="display:inline-block;margin-left:6px;cursor:pointer">
         <summary style="display:inline;color:var(--accent2);text-decoration:none;list-style:none">Changelog ▾</summary>
         <div style="margin-top:6px;padding:8px 12px;background:var(--bg);border-left:2px solid var(--border);line-height:1.7">
+          <b>v2.4</b> (Oct 27, 2026) — <b>Transonic distance</b> is now computed exactly: the drag integral from Mach 1.2 to the muzzle velocity is evaluated in closed form over the C<sub>d</sub>(M) table instead of in 1 ms steps. The step method was up to 0.09 % short, and the 5000 m limit (“&gt; 5000 m”) is gone. <b>Air density</b> for the transonic distance and the flight times comes from the ICAO constants (R*, M<sub>d</sub>) instead of the rounded 1.225 kg/m³ (0.00007 %). <b>Atmospheric correction</b>: f<sub>atm</sub> = (1013.25/P)·(T/288.15) with P in hPa, the density ratio to the ICAO standard atmosphere. Miller's 760 mmHg is that standard pressure; the old conversion 0.750062 mmHg/hPa made S<sub>g</sub> 0.00004 % low. <b>Exact conversions</b>: yards as 0.9144 m and MOA as π/10800 rad (were 1.09361 yd/m and 1.0472 in per 100 yd); the spin-drift MOA may change in the last digit.<br>
           <b>v2.3</b> (Oct 25, 2026) — <b>Exact constants.</b> The speed of sound at 0 °C used for the transonic distance and the flight times is derived from the constants of the ICAO standard atmosphere (ISO 2533), 331.3185 m/s (was the rounded 331.3). The sea-level pressure reduction uses the same set, R* = 8.31432 J/(mol·K) and M<sub>d</sub> = 28.9644 g/mol (was 8.31446 and 28.964), so its exponent becomes 5.2559 (was 5.2557). The BC conversion (703.0696, was 703.07), grams to grains (1/0.06479891 = 15.43235835…; the factor 15.4323584 of v2.1.1 was rounded in the ninth significant digit), m/s to ft/s (1/0.3048, was 3.28084) and inHg (33.86389 hPa, was 33.8639) are computed from their defining values. S<sub>g</sub> is unchanged; the transonic distance changes by at most about 0.4 m and the flight times by microseconds.<br>
           <b>v2.2.1</b> (Oct 16, 2026) — <b>Results that no longer match the input</b> are dimmed and marked when a calculation stops on an input error (they stayed on screen looking valid). <b>Number checks</b>: a field must contain only a number — text such as “12abc” was read as 12 and an empty or invalid field as 0; on leaving a field, invalid text was replaced by 0 and an empty or invalid pressure by 1013 hPa, which bypassed the required-pressure check (also wrong in <i>On site</i> mode at elevation). Invalid text now stays as typed and the check names the field; empty polymer tip and BC G7 still mean none. Switching a unit with an empty field no longer writes 0 into it. <b>Atmospheric map</b>: the temperature and pressure ranges are checked (−100 to +100 °C, 400–1100 hPa on site, minimum below maximum); an invalid range keeps the previous map with a message. The map computes only S<sub>g</sub> for its 600 points instead of every result including the transonic and flight-time integrations, so it redraws much faster (also on theme change). <b>Acceptable</b> (1.3 ≤ S<sub>g</sub> &lt; 1.5) now shows ✓ instead of ⚠: the bullet flies stably and the effective BC already accounts for the small BC loss; ⚠ is kept for Marginal. The theme switch can be used with the keyboard. If the chart library cannot load, the map says so and the other results are shown.<br>
           <b>v2.2</b> (Oct 14, 2026) — <b>Pressure reference and elevation.</b> Weather apps and reports almost always give pressure reduced to sea level, also for your own town; with <i>Sea level</i> the calculator converts the value to the actual pressure on site from the entered elevation and temperature (weather-service reduction, T₀ = T + L·h). <i>On site</i> uses the value as entered. The default is sea level at 0 m, which gives exactly the same results as before. The converted pressure on site is shown under the inputs, and the atmospheric map's pressure axis is the pressure on site. New input checks: pressure 850–1100 hPa at sea level, 400–1100 hPa on site; elevation −500 to 6000 m (an empty field is rejected). Sg ≥ 2.0 (“very stable”) now shows ✓ instead of ⚠. <b>Tooltips</b>: a click or tap on “?” pins the tip, so it stays open while you scroll; long tips scroll inside; close with another click on “?”, a click or tap outside, or Escape.<br>

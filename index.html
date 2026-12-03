@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<script>(function(){var t='light';try{t=localStorage.getItem('bsc-theme')||'light';}catch(e){}document.documentElement.setAttribute('data-theme',t);})();</script>
 <!-- Google tag (gtag.js) -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-7SXCXHD3KN"></script>
 <script>
@@ -11,18 +12,17 @@
   gtag('js', new Date());
   gtag('config', 'G-7SXCXHD3KN');
 </script>
-<title>Josef's Bullet Stability Calculator — Miller Twist Rule</title>
-<meta name="description" content="Free bullet stability calculator based on the Miller Twist Rule: gyroscopic stability factor (Sg), optimal twist rate, BC degradation and spin drift.">
+<title>Bullet Stability &amp; Twist Rate Calculator | Josef's Stability Calculator</title>
+<meta name="description" content="Free bullet stability and twist rate calculator. Sg, minimum twist, BC loss and spin drift, with polymer tip correction and temperature and altitude effects.">
 <link rel="canonical" href="https://jsbartunek.github.io/josefs-stability-calculator/">
-<meta name="keywords" content="twist rate calculator, bullet stability, Miller twist rule, gyroscopic stability factor, Sg, handloading, reloading, ballistics, spin drift, BC degradation, rifling twist, barrel twist">
 <meta name="author" content="Josef Ström Bartůněk">
 <meta property="og:title" content="Josef's Stability Calculator">
-<meta property="og:description" content="Free bullet stability calculator based on the Miller Twist Rule. Calculate Sg, optimal twist rate, BC degradation and spin drift.">
+<meta property="og:description" content="Free bullet stability and twist rate calculator. Sg, minimum twist, BC loss and spin drift, with polymer tip correction and temperature and altitude effects.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://jsbartunek.github.io/josefs-stability-calculator/">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="Josef's Stability Calculator">
-<meta name="twitter:description" content="Free bullet stability calculator based on the Miller Twist Rule. Calculate Sg, optimal twist rate, BC degradation and spin drift.">
+<meta name="twitter:description" content="Free bullet stability and twist rate calculator. Sg, minimum twist, BC loss and spin drift, with polymer tip correction and temperature and altitude effects.">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -35,13 +35,13 @@
   "browserRequirements": "Requires JavaScript",
   "inLanguage": "en",
   "isAccessibleForFree": true,
-  "description": "Free bullet stability calculator based on the Miller Twist Rule: gyroscopic stability factor (Sg), optimal twist rate, BC degradation and spin drift.",
+  "description": "Free bullet stability and twist rate calculator. Sg, minimum twist, BC loss and spin drift, with polymer tip correction and temperature and altitude effects.",
   "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
   "author": { "@type": "Person", "name": "Josef Ström Bartůněk" }
 }
 </script>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='14' fill='%230d0f12' stroke='%23e8c36a' stroke-width='2'/><circle cx='16' cy='16' r='5' fill='none' stroke='%23e8c36a' stroke-width='2'/><line x1='16' y1='2' x2='16' y2='9' stroke='%23e8c36a' stroke-width='2'/><line x1='16' y1='23' x2='16' y2='30' stroke='%23e8c36a' stroke-width='2'/><line x1='2' y1='16' x2='9' y2='16' stroke='%23e8c36a' stroke-width='2'/><line x1='23' y1='16' x2='30' y2='16' stroke='%23e8c36a' stroke-width='2'/></svg>">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -170,6 +170,19 @@
     font-family: var(--mono);
     letter-spacing: 0.02em;
   }
+
+  header h2 {
+    font-family: var(--mono);
+    font-size: 13px;
+    font-weight: 400;
+    color: var(--muted);
+    letter-spacing: 0.03em;
+  }
+  .faq { border: 1px solid var(--border2); border-radius: 4px; padding: 20px 24px; background: var(--surface); }
+  .faq h3 { font-family: var(--sans); font-size: 15px; font-weight: 600; color: var(--text); margin: 16px 0 4px; }
+  .faq h3:first-child { margin-top: 0; }
+  .faq p { font-size: 14px; color: var(--text); }
+  .faq a { color: var(--accent2); text-decoration: none; }
 
   /* ── Main layout ── */
   main { max-width: 1080px; margin: 0 auto; padding: 32px 24px 64px; }
@@ -446,6 +459,7 @@
   .sum-val.orange { color: var(--orange); }
   .sum-val.yellow { color: var(--yellow); }
   .sum-val.red    { color: var(--red); }
+  .sum-val.muted  { color: var(--muted); font-weight: 400; }
   .sum-group-title {
     font-size: 12px;
     font-weight: 700;
@@ -609,6 +623,23 @@
   }
 
   #atm-section { display: none; }
+
+  /* ── Atmospheric map summary (v2.5) ── */
+  .atm-summary {
+    margin-top: 16px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border2);
+    font-family: var(--mono);
+    font-size: 13px;
+  }
+  .atm-summary:empty { display: none; }
+  .atm-summary .sum-group-title { margin-bottom: 6px; }
+  .atm-summary .atm-note {
+    margin-top: 10px;
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.6;
+  }
 </style>
 </head>
 <body>
@@ -618,7 +649,7 @@
 <header>
   <div style="display:flex;flex-direction:column;gap:2px;">
     <h1>⦿ JOSEF'S STABILITY CALCULATOR</h1>
-    <p style="font-family:var(--mono);font-size:13px;color:var(--muted);letter-spacing:0.03em;">Gyroscopic stability &amp; spin drift · Miller Twist Rule</p>
+    <h2>Bullet Stability &amp; Twist Rate Calculator · Miller Twist Rule</h2>
   </div>
   <button onclick="document.getElementById('about-modal').style.display='flex'" style="background:none;border:1px solid var(--border);color:var(--muted);font-family:var(--mono);font-size:11px;padding:5px 14px;border-radius:20px;cursor:pointer;letter-spacing:0.06em;transition:all 0.15s;" onmouseover="this.style.borderColor='var(--accent2)';this.style.color='var(--text)'" onmouseout="this.style.borderColor='var(--border)';this.style.color='var(--muted)'">ABOUT</button>
   <a href="https://jsbartunek.github.io/josefs-external-ballistics/" target="_blank" style="font-family:var(--mono);font-size:11px;color:var(--muted);text-decoration:none;border:1px solid var(--border);padding:5px 14px;border-radius:20px;white-space:nowrap;transition:all 0.15s;" onmouseover="this.style.borderColor='var(--accent2)';this.style.color='var(--text)'" onmouseout="this.style.borderColor='var(--border)';this.style.color='var(--muted)'">EXT. BALLISTICS ↗</a>
@@ -787,7 +818,7 @@ Higher velocity increases Sg. Reference velocity is 2800 fps.</div></button>
 Ambient air temperature at the shooting location.<br>
 Part of atmospheric correction:<br>
 <code>f_atm = (1013.25/P) × (T_K / 288.15)</code>  [P in hPa]<br>
-Higher temperature → lower air density → higher Sg.</div></button>
+Higher temperature → lower air density → higher Sg.<br><br>Allowed: −50 to +60 °C (−58 to +140 °F).</div></button>
         </div>
         <input type="text" inputmode="text" id="temp" value="15" step="1">
         <select id="temp-unit"       onchange="convertField('temp',       this)">
@@ -911,6 +942,7 @@ Allowed: −500 to 6000 m (−1640 to 19 685 ft). Find it in a map app or your p
     <div style="margin-top:10px;font-family:var(--mono);font-size:14px;color:var(--muted);display:flex;gap:24px;flex-wrap:wrap;">
       <span style="display:flex;gap:20px;flex-wrap:wrap;font-family:var(--mono);font-size:14px;"><span style="color:#e05a5a;">● Sg &lt; 1.0 — Unstable</span><span style="color:#e8943a;">● 1.0 ≤ Sg &lt; 1.3 — Marginal</span><span style="color:#dcc33c;">● 1.3 ≤ Sg &lt; 1.5 — Acceptable</span><span style="color:#4caf7d;">● 1.5 ≤ Sg &lt; 2.0 — Stable</span><span style="color:#4fc3f7;">● Sg ≥ 2.0 — Very stable</span><span style="color:#954ce9;">● Current conditions</span></span>
     </div>
+    <div id="atm-summary" class="atm-summary"></div>
   </div>
 </section>
 
@@ -952,6 +984,7 @@ Allowed: −500 to 6000 m (−1640 to 19 685 ft). Find it in a map app or your p
       <div class="f-row"><span class="f-name">Atm. correction *:</span><span class="f-eq">f_atm = (1013.25/P) · (T_K/288.15) &nbsp;[P = actual pressure on site, hPa; the density ratio to ICAO dry air]</span></div>
       <div class="f-row"><span class="f-name">Pressure on site:</span><span class="f-eq">P = P₀ · (1 − L·h/T₀)^n, T₀ = T + L·h, L = 0.0065 K/m, n = 5.2559 &nbsp;[sea-level value P₀; on site: P as entered]</span></div>
       <div class="f-row"><span class="f-name">Sg (corrected):</span><span class="f-eq">Sg = Sg₀ · fv · f_atm</span></div>
+      <div class="f-row"><span class="f-name">Map extremes:</span><span class="f-eq">Sg = A · T_K / P &nbsp;⇒&nbsp; worst = Sg(T_min, P_max), best = Sg(T_max, P_min); Sg ≥ k down to T_K = k · P_max / A &nbsp;[iso lines P = A · T_K / k are straight]</span></div>
       <div class="f-row"><span class="f-name">Stable twist:</span><span class="f-eq">T_opt = D · √( 30·m·fv·f_atm / (1.5·D³·lc_total·(1+lc_metal²)) )  &nbsp;[Sg = 1.5, displayed floor to 0.01"]</span></div>
       <div class="f-row"><span class="f-name">Minimum twist:</span><span class="f-eq">T_min = D · √( 30·m·fv·f_atm / (1.3·D³·lc_total·(1+lc_metal²)) )  &nbsp;[Sg = 1.3, displayed floor to 0.01"]</span></div>
       <div class="f-row"><span class="f-name">BC degradation:</span><span class="f-eq">BC_eff = BC · max(0, 1 − (1.5−Sg)·0.30)  if Sg &lt; 1.5</span></div>
@@ -996,6 +1029,19 @@ Allowed: −500 to 6000 m (−1640 to 19 685 ft). Find it in a map app or your p
       <br><br>
       <span id="fn7" style="font-size:12px;">[7] <strong>Atmospheric correction and humidity:</strong> S<sub>g</sub> is inversely proportional to air density, because the aerodynamic overturning moment scales linearly with density. The correction is therefore linear in the density ratio, <code>f_atm = (P_std/P) · (T/T_std)</code>, relative to the ICAO standard atmosphere (15 °C, 1013.25 hPa, dry air) — the form used in Miller's original rule (2005) and in Courtney &amp; Miller (2012). Versions up to v2.0.2 applied the square root of this factor, in the belief that it agreed better with JBM and Berger; those comparisons had been made only near standard conditions, where both forms give identical results. A test at −20 °C showed that Berger's Twist Rate Calculator and QuickTARGET both use the linear form (a .308 165 gr bullet in a 1:12″ twist drops from S<sub>g</sub> 1.38 to 1.21). The square-root form had overstated S<sub>g</sub> in cold air (by about 7 % at −20 °C and 9 % at −30 °C) and understated it at low pressure (by about 8 % at 850 hPa, roughly 1500 m altitude, and 17 % at 700 hPa); at standard conditions, results are unchanged. Humidity is not included: the standard atmosphere is defined for dry air, and 0 → 100 % RH at 15 °C lowers density by about 0.6 %, raising S<sub>g</sub> by about 0.6 % (≈ 0.01) — below the precision of the inputs. For trajectory-level humidity handling (Tetens saturation vapour pressure), see the companion <a href="https://jsbartunek.github.io/josefs-external-ballistics/" target="_blank" style="color:var(--accent2);">External Ballistics</a> calculator.</span>
     </div>
+  </div>
+</section>
+
+<!-- ── 7. COMMON QUESTIONS ── -->
+<section>
+  <div class="section-label">Common questions</div>
+  <div class="faq">
+    <h3>What does this calculator do?</h3>
+    <p>It tells you whether your bullet will be stable in your barrel, and which twist rate it needs. From the bullet and the barrel twist it computes the gyroscopic stability factor (Sg), the minimum and stable twist rate, the BC loss from marginal stability and the spin drift. The atmospheric map shows how cold weather and altitude change bullet stability.</p>
+    <h3>Which bullets will be stable in my rifle's twist rate?</h3>
+    <p>Enter your barrel's twist rate and the data for the bullet you are considering, then press Calculate. At Sg 1.5 or higher the bullet reaches its full BC in your rifle; between 1.3 and 1.5 it flies stably with some BC loss. <b>Twist Stable</b> shows the twist the bullet needs for Sg 1.5: if your barrel's twist number is the same or smaller (a faster twist), the bullet will be stable. Bullet length matters more than weight, so a long bullet may need a faster twist than a heavier but shorter one. Compare a few bullets, and use the atmospheric map to check the coldest conditions you hunt or shoot in. The same result works the other way when choosing a barrel for a given bullet.</p>
+    <h3>How do cold weather and altitude affect bullet stability?</h3>
+    <p>Cold, dense air lowers Sg and thin air at altitude raises it. A .308 165 gr bullet at 800 m/s in a 1:12″ barrel drops from Sg 1.38 at 15 °C to 1.21 at −20 °C, so check the coldest day of your season in the atmospheric map. See <a href="#fn7">[7]</a>.</p>
   </div>
 </section>
 
@@ -1530,6 +1576,12 @@ const LAPSE_K_PER_M = 0.0065;
 const BARO_EXP      = 9.80665 * M_DRY / (R_STAR * LAPSE_K_PER_M);
 const PRESS_BOUNDS_HPA = { sea: [850, 1100], station: [400, 1100] };   // value as entered
 const PRESS_BOUND_SLACK_HPA = 0.1;   // accepts the rounded inHg bounds shown (25.10, 11.81 inHg)
+// Temperature bounds, inclusive (v2.4.1; was −100 < T < 100 °C). In °F exactly −58 and +140,
+// which convert back to exactly −50 and 60 °C, so no slack is needed.
+const TEMP_MIN_C = -50, TEMP_MAX_C = 60;
+function tempRangeText() {
+  return document.getElementById('temp-unit').value === 'F' ? '−58 and +140 °F' : '−50 and +60 °C';
+}
 const ELEV_MIN_M = -500, ELEV_MAX_M = 6000;
 
 function toSitePressure(p_hPa, temp_C, src, elev_m) {
@@ -1597,7 +1649,7 @@ function calculate() {
     alert('Please enter positive values for caliber, bullet length, weight, twist rate, muzzle velocity and BC G1.');
     return;
   }
-  // Input rules: 0 <= tip < length, -100 < T < 100 °C, p > 0.
+  // Input rules: 0 <= tip < length, -50 <= T <= 60 °C, p > 0.
   // Temperature and pressure must be entered explicitly (an empty field would otherwise read as 0).
   const isNumField = id => isFinite(parseNum(document.getElementById(id).value));
   if (!(bc_g7 >= 0)) {
@@ -1608,8 +1660,8 @@ function calculate() {
     alert('Polymer tip length must be at least 0 and shorter than the total bullet length (0 = no polymer tip).');
     return;
   }
-  if (!isNumField('temp') || !(T_C > -100 && T_C < 100)) {
-    alert('Please enter a temperature between −100 and +100 °C (−148 to +212 °F).');
+  if (!isNumField('temp') || !(T_C >= TEMP_MIN_C && T_C <= TEMP_MAX_C)) {
+    alert('Please enter a temperature between ' + tempRangeText() + '.');
     return;
   }
   const { src: p_src, elev_m } = readPressSource();
@@ -1700,7 +1752,7 @@ function renderResults(r, units) {
     ? '— (Sg < 1.0: bullet tumbles)'
     : r.transonic_m > 0
       ? '~' + Math.round(r.transonic_m) + ' m / ~' + Math.round(r.transonic_yd) + ' yd (' + r.transonic_src + ')'
-      : 'Below transonic at muzzle';
+      : 'Below Mach 1.2 at the muzzle';
 
   // Length in user's chosen unit
   const lenUnit = units.len || 'inch';
@@ -1900,8 +1952,8 @@ function updateAtmMap() {
   const showAtmErr = msg => { if (atmErr) { atmErr.textContent = msg; atmErr.style.display = msg ? 'block' : 'none'; } };
   const tLo = dispToC(tMinD), tHi = dispToC(tMaxD), pLo = dispToHpa(pMinD), pHi = dispToHpa(pMaxD);
   if (![tLo, tHi, pLo, pHi].every(isFinite) || !(tLo < tHi) || !(pLo < pHi)
-      || !(tLo > -100 && tHi < 100) || !(pLo >= 400 - PRESS_BOUND_SLACK_HPA && pHi <= 1100 + PRESS_BOUND_SLACK_HPA)) {
-    showAtmErr('Map range: enter temperatures between −100 and +100 °C (−148 to +212 °F) and pressures on site of 400–1100 hPa (11.81–32.48 inHg), each minimum below its maximum.');
+      || !(tLo >= TEMP_MIN_C && tHi <= TEMP_MAX_C) || !(pLo >= 400 - PRESS_BOUND_SLACK_HPA && pHi <= 1100 + PRESS_BOUND_SLACK_HPA)) {
+    showAtmErr('Map range: enter temperatures between ' + tempRangeText() + ' and pressures on site of 400–1100 hPa (11.81–32.48 inHg), each minimum below its maximum.');
     return;
   }
   if (typeof Chart === 'undefined') {
@@ -1934,6 +1986,19 @@ function updateAtmMap() {
       heatData.push({ x: tempsD[ti], y: pressD[pi], sg: sgPlot });
     }
   }
+
+  // ── Worst and best case, threshold temperatures (v2.5) ──
+  // At constant velocity Sg = A · T_K / P exactly (f_atm is linear in the density ratio, [7]),
+  // so the worst case is always the cold, high-pressure corner and the best case the warm,
+  // low-pressure corner. A follows from one exact evaluation; the flat-base factor is included.
+  const sgAt = (t_c, p_hp) => {
+    const s = millerCalc(D_in, L_in, m_gr, twist_in, mv_fps, t_c, p_hp, bc_g1, bc_g7, btype, tip_in, true).Sg;
+    return (btype === '2') ? s * FB_SG_FACTOR : s;
+  };
+  const sgWorst = sgAt(tLo, pHi);
+  const sgBest  = sgAt(tHi, pLo);
+  const sgA     = sgWorst * pHi / (tLo + 273.15);   // Sg = sgA · T_K / P
+  renderAtmSummary({ sgWorst, sgBest, sgA, tLo, tHi, pLo, pHi, usingF, usingInHg, pressUnit, btype });
 
   // Color function
   function sgColor(sg, alpha=0.85) {
@@ -2021,50 +2086,80 @@ function updateAtmMap() {
       id: 'isoLines',
       afterDraw(chart) {
         const { ctx, chartArea: ca, scales: { x: xs, y: ys } } = chart;
-        drawIsoLine(ctx, xs, ys, ca, tempsD, pressD, heatData, nT, nP, 1.5, '#ffffff', 2, '1.5');
-        drawIsoLine(ctx, xs, ys, ca, tempsD, pressD, heatData, nT, nP, 1.3, '#ffffff88', 1.5, '1.3');
-        drawIsoLine(ctx, xs, ys, ca, tempsD, pressD, heatData, nT, nP, 1.0, '#ffffff88', 1.5, '1.0');
+        // Exact iso lines (v2.5): Sg = level ⇔ P = sgA · T_K / level, a straight line in the
+        // map's axes (°C/°F and hPa/inHg are affine in T_K and P).
+        const isoP = level => (xDisp => {
+          const p = sgA * (dispToC(xDisp) + 273.15) / level;
+          return usingInHg ? p / INHG_HPA : p;
+        });
+        // Theme colours (v2.5; the lines were white and invisible in the light theme)
+        drawIsoLine(ctx, xs, ys, ca, tMinD, tMaxD, isoP(1.5), cText,  2,   false);
+        drawIsoLine(ctx, xs, ys, ca, tMinD, tMaxD, isoP(1.3), cMuted, 1.5, true);
+        drawIsoLine(ctx, xs, ys, ca, tMinD, tMaxD, isoP(1.0), cMuted, 1.5, true);
       }
     }]
   });
 }
 
-function drawIsoLine(ctx, xs, ys, ca, temps, press, heatData, nT, nP, level, color, width, label) {
-  // Simple marching-squares-style segment finder
+// Exact iso line (v2.5; was a cell-midpoint trace of the 30 × 20 grid, which gave a stepped line).
+// pOfT maps a display temperature to the display pressure on the line; the line is straight, so
+// its two end points at the temperature limits are drawn and clipped to the chart area.
+function drawIsoLine(ctx, xs, ys, ca, tMin, tMax, pOfT, color, width, dashed) {
+  const p1 = pOfT(tMin), p2 = pOfT(tMax);
+  if (!isFinite(p1) || !isFinite(p2)) return;
   ctx.save();
+  ctx.beginPath();
+  ctx.rect(ca.left, ca.top, ca.right - ca.left, ca.bottom - ca.top);
+  ctx.clip();
   ctx.strokeStyle = color;
   ctx.lineWidth = width;
-  ctx.setLineDash(level===1.5 ? [] : [4,3]);
+  ctx.setLineDash(dashed ? [4,3] : []);
   ctx.beginPath();
-
-  let firstPt = true;
-  for (let pi = 0; pi < nP-1; pi++) {
-    for (let ti = 0; ti < nT-1; ti++) {
-      const idx = (i,j) => j*nT + i;
-      const sg = [
-        heatData[idx(ti,pi)].sg,
-        heatData[idx(ti+1,pi)].sg,
-        heatData[idx(ti+1,pi+1)].sg,
-        heatData[idx(ti,pi+1)].sg,
-      ];
-      // check if this cell crosses the level
-      const above = sg.map(v=>v>=level);
-      if (above.every(v=>v) || above.every(v=>!v)) continue;
-
-      // midpoint of cell in data coords
-      const tmid = (temps[ti]+temps[ti+1])/2;
-      const pmid = (press[pi]+press[pi+1])/2;
-      const cx_ = xs.getPixelForValue(tmid);
-      const cy_ = ys.getPixelForValue(pmid);
-
-      if (cx_<ca.left||cx_>ca.right||cy_<ca.top||cy_>ca.bottom) continue;
-      if (firstPt) { ctx.moveTo(cx_,cy_); firstPt=false; }
-      else          { ctx.lineTo(cx_,cy_); }
-    }
-  }
+  ctx.moveTo(xs.getPixelForValue(tMin), ys.getPixelForValue(p1));
+  ctx.lineTo(xs.getPixelForValue(tMax), ys.getPixelForValue(p2));
   ctx.stroke();
-  ctx.setLineDash([]);
   ctx.restore();
+}
+
+// Worst/best case and threshold temperatures under the atmospheric map (v2.5).
+// Inputs in °C and hPa (on site); shown in the selected units.
+function renderAtmSummary(s) {
+  const el = document.getElementById('atm-summary');
+  if (!el) return;
+  const zoneVar = { red:'var(--red)', orange:'var(--orange)', yellow:'var(--yellow)', green:'var(--green)', blue:'var(--accent2)' };
+  const fmtT = tC => {
+    const v = s.usingF ? tC * 1.8 + 32 : tC;
+    const r = Math.round(v * 10) / 10;
+    return (r < 0 ? '−' + Math.abs(r).toFixed(1) : (r > 0 ? '+' : '') + r.toFixed(1)) + (s.usingF ? ' °F' : ' °C');
+  };
+  const fmtP = pH => (s.usingInHg ? (pH / INHG_HPA).toFixed(2) : pH.toFixed(0)) + ' ' + s.pressUnit;
+  const row = (key, note, val, color) => '<div class="sum-row">'
+    + '<span class="sum-key">' + key + '</span>'
+    + (note ? '<span class="sum-note">(' + note + ')</span>' : '<span></span>')
+    + '<span class="sum-val"' + (color ? ' style="color:' + color + ';"' : '') + '>' + val + '</span></div>';
+  const caseRow = (key, sg, tC, pH) => {
+    const z = sgZone(sg);
+    return row(key, fmtT(tC) + ' · ' + fmtP(pH), sg.toFixed(4) + ' · ' + z.name, zoneVar[z.cls]);
+  };
+  // Lowest temperature at the highest map pressure where Sg ≥ level: T_K = level · P / A
+  const thrRow = (level, name) => {
+    const z = sgZone(level);
+    const tReq = level * s.pHi / s.sgA - 273.15;
+    let val;
+    if (tReq <= s.tLo + 1e-9)  val = 'met across the map range';
+    else if (tReq > s.tHi)     val = 'not reached in the map range';
+    else                       val = 'down to ' + fmtT(tReq);
+    const color = tReq <= s.tLo + 1e-9 ? 'var(--text)' : tReq > s.tHi ? 'var(--muted)' : zoneVar[z.cls];
+    return row('Sg ≥ ' + level.toFixed(1) + ' (' + name + ')', 'at ' + fmtP(s.pHi), val, color);
+  };
+  const tag = s.btype === '2' ? ' (corrected)' : s.btype === '3' ? ' (uncorrected)' : '';
+  el.innerHTML = '<div class="sum-group-title">Map range — worst and best case' + tag + '</div>'
+    + caseRow('Worst case', s.sgWorst, s.tLo, s.pHi)
+    + caseRow('Best case',  s.sgBest,  s.tHi, s.pLo)
+    + thrRow(1.5, 'stable')
+    + thrRow(1.3, 'acceptable')
+    + thrRow(1.0, 'no tumbling')
+    + '<div class="atm-note">At a given muzzle velocity S<sub>g</sub> is proportional to T/P (absolute temperature over pressure on site), so the worst case is always the coldest, highest-pressure corner of the map and the iso lines are straight. The map keeps the muzzle velocity constant. Cold powder also lowers the velocity: each 1 % less velocity lowers S<sub>g</sub> by about 0.33 % (fv ∝ v<sup>1/3</sup>), e.g. about 1.3 % for 800 → 770 m/s, so with temperature-sensitive powder the real worst case is slightly lower than shown.</div>';
 }
 </script>
 
@@ -2099,10 +2194,13 @@ function drawIsoLine(ctx, xs, ys, ca, temps, press, heatData, nT, nP, level, col
     <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--border2);font-family:var(--mono);font-size:11px;color:var(--muted);line-height:1.9;">
       © 2026 Josef Ström Bartůněk · Companion to <a href="https://jsbartunek.github.io/josefs-external-ballistics/" target="_blank" style="color:var(--accent2);text-decoration:none;">Josef's External Ballistics Calculator</a> · Open source · GitHub Pages<br>
       Drag tables (G1, G7): <a href="https://github.com/gehtsoft-usa/BallisticCalculator1" target="_blank" style="color:var(--accent2);text-decoration:none">Gehtsoft BallisticCalculator</a>, LGPL-2.1.<br>
-      <span style="margin-top:4px;display:inline-block">v2.4 · Oct 27, 2026 — exact transonic distance; Miller's air correction as a density ratio.</span>
+      <span style="margin-top:4px;display:inline-block">v2.5.1 · Dec 3, 2026 · clearer page title and common questions.</span>
       <details style="display:inline-block;margin-left:6px;cursor:pointer">
         <summary style="display:inline;color:var(--accent2);text-decoration:none;list-style:none">Changelog ▾</summary>
         <div style="margin-top:6px;padding:8px 12px;background:var(--bg);border-left:2px solid var(--border);line-height:1.7">
+          <b>v2.5.1</b> (Dec 3, 2026): The page title, description and subtitle now say what the calculator does, and a <b>Common questions</b> section was added at the bottom of the page. The chart library loads without delaying the page. The chosen theme is applied before the page is drawn, so light mode no longer flashes dark. For a muzzle velocity below Mach 1.2 the transonic row now says “Below Mach 1.2 at the muzzle” (it said “Below transonic”). The uncorrected Sg row for flat base bullets is shown muted, as intended. All calculated values are unchanged.<br>
+          <b>v2.5</b> (Nov 20, 2026) — <b>Worst and best case.</b> Under the atmospheric map, the S<sub>g</sub> at the coldest, highest-pressure corner (worst case) and at the warmest, lowest-pressure corner (best case) of the map range is shown with its zone, so it no longer has to be read off the map. At a given muzzle velocity S<sub>g</sub> is proportional to T/P, so these corners are the exact extremes. <b>Threshold temperatures</b>: the lowest temperature at the highest map pressure where S<sub>g</sub> still reaches 1.5 (stable), 1.3 (acceptable) and 1.0 (no tumbling), computed exactly. A note explains that the map keeps the muzzle velocity constant and how much a lower velocity from cold powder lowers S<sub>g</sub>. <b>Iso lines</b> (S<sub>g</sub> = 1.0, 1.3, 1.5) are drawn exactly as straight lines; they were traced through the midpoints of the 30 × 20 map grid, which gave a stepped line. They now follow the theme (they were white and could not be seen in the light theme). The map colours and all other results are unchanged.<br>
+          <b>v2.4.1</b> (Oct 29, 2026) — <b>Temperature</b> must now be between −50 and +60 °C (−58 and +140 °F), for the calculation and for the range of the atmospheric map (was −100 to +100 °C); the messages state the range in the selected unit and the tooltip shows it. Results for valid input are unchanged.<br>
           <b>v2.4</b> (Oct 27, 2026) — <b>Transonic distance</b> is now computed exactly: the drag integral from Mach 1.2 to the muzzle velocity is evaluated in closed form over the C<sub>d</sub>(M) table instead of in 1 ms steps. The step method was up to 0.09 % short, and the 5000 m limit (“&gt; 5000 m”) is gone. <b>Air density</b> for the transonic distance and the flight times comes from the ICAO constants (R*, M<sub>d</sub>) instead of the rounded 1.225 kg/m³ (0.00007 %). <b>Atmospheric correction</b>: f<sub>atm</sub> = (1013.25/P)·(T/288.15) with P in hPa, the density ratio to the ICAO standard atmosphere. Miller's 760 mmHg is that standard pressure; the old conversion 0.750062 mmHg/hPa made S<sub>g</sub> 0.00004 % low. <b>Exact conversions</b>: yards as 0.9144 m and MOA as π/10800 rad (were 1.09361 yd/m and 1.0472 in per 100 yd); the spin-drift MOA may change in the last digit.<br>
           <b>v2.3</b> (Oct 25, 2026) — <b>Exact constants.</b> The speed of sound at 0 °C used for the transonic distance and the flight times is derived from the constants of the ICAO standard atmosphere (ISO 2533), 331.3185 m/s (was the rounded 331.3). The sea-level pressure reduction uses the same set, R* = 8.31432 J/(mol·K) and M<sub>d</sub> = 28.9644 g/mol (was 8.31446 and 28.964), so its exponent becomes 5.2559 (was 5.2557). The BC conversion (703.0696, was 703.07), grams to grains (1/0.06479891 = 15.43235835…; the factor 15.4323584 of v2.1.1 was rounded in the ninth significant digit), m/s to ft/s (1/0.3048, was 3.28084) and inHg (33.86389 hPa, was 33.8639) are computed from their defining values. S<sub>g</sub> is unchanged; the transonic distance changes by at most about 0.4 m and the flight times by microseconds.<br>
           <b>v2.2.1</b> (Oct 16, 2026) — <b>Results that no longer match the input</b> are dimmed and marked when a calculation stops on an input error (they stayed on screen looking valid). <b>Number checks</b>: a field must contain only a number — text such as “12abc” was read as 12 and an empty or invalid field as 0; on leaving a field, invalid text was replaced by 0 and an empty or invalid pressure by 1013 hPa, which bypassed the required-pressure check (also wrong in <i>On site</i> mode at elevation). Invalid text now stays as typed and the check names the field; empty polymer tip and BC G7 still mean none. Switching a unit with an empty field no longer writes 0 into it. <b>Atmospheric map</b>: the temperature and pressure ranges are checked (−100 to +100 °C, 400–1100 hPa on site, minimum below maximum); an invalid range keeps the previous map with a message. The map computes only S<sub>g</sub> for its 600 points instead of every result including the transonic and flight-time integrations, so it redraws much faster (also on theme change). <b>Acceptable</b> (1.3 ≤ S<sub>g</sub> &lt; 1.5) now shows ✓ instead of ⚠: the bullet flies stably and the effective BC already accounts for the small BC loss; ⚠ is kept for Marginal. The theme switch can be used with the keyboard. If the chart library cannot load, the map says so and the other results are shown.<br>
